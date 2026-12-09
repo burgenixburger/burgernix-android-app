@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "818986125881",
+    "project_id": "burgenix-rewards",
+    "storage_bucket": "burgenix-rewards.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:818986125881:android:ddd5afe9c792bae6791be8",
+        "android_client_info": {
+          "package_name": "com.burgenix.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA-ZbrvHzD4QUDD6Kk8NvjxxK0Z6mWm0d4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
