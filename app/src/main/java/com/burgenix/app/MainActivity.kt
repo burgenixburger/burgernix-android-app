@@ -1,3 +1,4 @@
+
 package com.burgenix.app
 
 import android.app.Activity
@@ -5,7 +6,7 @@ import android.os.Bundle
 import android.graphics.Color
 import android.view.Gravity
 import android.widget.*
-
+ 
 class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,7 +22,6 @@ class MainActivity : Activity() {
         title.textSize = 32f
         title.setTextColor(Color.RED)
         title.gravity = Gravity.CENTER
-
         layout.addView(title)
 
         val subtitle = TextView(this)
@@ -49,6 +49,15 @@ class MainActivity : Activity() {
         for (name in buttons) {
             val button = Button(this)
             button.text = name
+
+            button.setOnClickListener {
+                Toast.makeText(
+                    this,
+                    "$name Selected",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+
             layout.addView(button)
         }
 
