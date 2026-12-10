@@ -144,7 +144,12 @@ class MainActivity : Activity() {
         mobileInput.hint = "Mobile Number"
         mobileInput.inputType = InputType.TYPE_CLASS_PHONE
         layout.addView(mobileInput)
-
+val amountInput = EditText(this)
+amountInput.hint = "Purchase Amount (₹)"
+amountInput.inputType =
+    InputType.TYPE_CLASS_NUMBER or
+    InputType.TYPE_NUMBER_FLAG_DECIMAL
+layout.addView(amountInput)
         val balance = TextView(this)
         balance.text = "Points Balance: 0"
         balance.textSize = 22f
