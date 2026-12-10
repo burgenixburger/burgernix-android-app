@@ -10,7 +10,7 @@ import android.widget.*
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-
+import java.math.BigDecimal
 class MainActivity : Activity() {
 
     private val db by lazy {
