@@ -7,60 +7,54 @@ import android.graphics.Color
 import android.view.Gravity
 import android.text.InputType
 import android.widget.*
-import org.json.JSONArray
-import org.json.JSONObject
+import com.google.firebase.firestore.DocumentSnapshot
+import com.google.firebase.firestore.FieldValue
+import com.google.firebase.firestore.FirebaseFirestore
 
 class MainActivity : Activity() {
 
-    data class Customer(
-        val name: String,
-        val mobile: String,
-        var points: Int
-    )
-
-    private val customers = ArrayList<Customer>()
-
-    private val prefs by lazy {
-        getSharedPreferences("burgenix_rewards", MODE_PRIVATE)
+    private val db by lazy {
+        FirebaseFirestore.getInstance()
     }
+
+    private val customers
+        get() = db.collection("customers")
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        loadCustomers()
         showHome()
     }
 
-    private fun loadCustomers() {
-        val data = prefs.getString("customers", "[]")
-        val array = JSONArray(data)
-
-        for (i in 0 until array.length()) {
-            val obj = array.getJSONObject(i)
-            customers.add(
-                Customer(
-                    obj.getString("name"),
-                    obj.getString("mobile"),
-                    obj.getInt("points")
-                )
-            )
-        }
+    private fun findCustomer(
+        mobile: String,
+        callback: (DocumentSnapshot?) -> Unit
+    ) {
+        customers
+            .whereEqualTo("mobile", mobile)
+            .limit(1)
+            .get()
+            .addOnSuccessListener { result ->
+                callback(result.documents.firstOrNull())
+            }
+            .addOnFailureListener {
+                Toast.makeText(
+                    this,
+                    "Firebase Error: ${it.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
     }
 
-    private fun saveCustomers() {
-        val array = JSONArray()
+    private fun getPoints(doc: DocumentSnapshot): Long {
+        return doc.getLong("points")
+            ?: doc.getLong("point")
+            ?: 0L
+    }
 
-        customers.forEach {
-            array.put(
-                JSONObject()
-                    .put("name", it.name)
-                    .put("mobile", it.mobile)
-                    .put("points", it.points)
-            )
-        }
-
-        prefs.edit()
-            .putString("customers", array.toString())
-            .apply()
+    private fun pointsField(doc: DocumentSnapshot): String {
+        return if (doc.contains("points")) "points"
+        else if (doc.contains("point")) "point"
+        else "points"
     }
 
     private fun showHome() {
@@ -158,14 +152,15 @@ class MainActivity : Activity() {
         balance.gravity = Gravity.CENTER
         layout.addView(balance)
 
-        fun findCustomer(): Customer? {
-            val mobile = mobileInput.text.toString().trim()
-            return customers.find { it.mobile == mobile }
-        }
-
         fun refreshBalance() {
-            val customer = findCustomer()
-            balance.text = "Points Balance: ${customer?.points ?: 0}"
+            val mobile = mobileInput.text.toString().trim()
+
+            if (mobile.isEmpty()) return
+
+            findCustomer(mobile) { customer ->
+                balance.text =
+                    "Points Balance: ${customer?.let { getPoints(it) } ?: 0}"
+            }
         }
 
         val register = Button(this)
@@ -184,24 +179,40 @@ class MainActivity : Activity() {
                 return@setOnClickListener
             }
 
-            if (customers.any { it.mobile == mobile }) {
-                Toast.makeText(
-                    this,
-                    "Customer already registered",
-                    Toast.LENGTH_SHORT
-                ).show()
-            } else {
-                customers.add(Customer(name, mobile, 0))
-                saveCustomers()
+            findCustomer(mobile) { existing ->
+                if (existing != null) {
+                    Toast.makeText(
+                        this,
+                        "Customer already registered",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                    refreshBalance()
+                } else {
+                    val data = hashMapOf(
+                        "name" to name,
+                        "mobile" to mobile,
+                        "points" to 0L
+                    )
 
-                Toast.makeText(
-                    this,
-                    "Customer Registered Successfully",
-                    Toast.LENGTH_SHORT
-                ).show()
+                    customers.add(data)
+                        .addOnSuccessListener {
+                            balance.text = "Points Balance: 0"
+
+                            Toast.makeText(
+                                this,
+                                "Customer Registered Successfully",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        .addOnFailureListener { error ->
+                            Toast.makeText(
+                                this,
+                                "Registration Failed: ${error.message}",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                }
             }
-
-            refreshBalance()
         }
 
         layout.addView(register)
@@ -210,17 +221,31 @@ class MainActivity : Activity() {
         check.text = "CHECK CUSTOMER POINTS"
 
         check.setOnClickListener {
-            val customer = findCustomer()
+            val mobile = mobileInput.text.toString().trim()
 
-            if (customer == null) {
+            if (mobile.isEmpty()) {
                 Toast.makeText(
                     this,
-                    "Customer not found",
+                    "Enter mobile number",
                     Toast.LENGTH_SHORT
                 ).show()
-            } else {
-                nameInput.setText(customer.name)
-                refreshBalance()
+                return@setOnClickListener
+            }
+
+            findCustomer(mobile) { customer ->
+                if (customer == null) {
+                    Toast.makeText(
+                        this,
+                        "Customer not found",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    nameInput.setText(
+                        customer.getString("name") ?: ""
+                    )
+                    balance.text =
+                        "Points Balance: ${getPoints(customer)}"
+                }
             }
         }
 
@@ -230,24 +255,46 @@ class MainActivity : Activity() {
         addPoints.text = "ADD 10 POINTS"
 
         addPoints.setOnClickListener {
-            val customer = findCustomer()
+            val mobile = mobileInput.text.toString().trim()
 
-            if (customer == null) {
+            if (mobile.isEmpty()) {
                 Toast.makeText(
                     this,
-                    "Register customer first",
+                    "Enter mobile number",
                     Toast.LENGTH_SHORT
                 ).show()
-            } else {
-                customer.points += 10
-                saveCustomers()
-                refreshBalance()
+                return@setOnClickListener
+            }
 
-                Toast.makeText(
-                    this,
-                    "10 Points Added!",
-                    Toast.LENGTH_SHORT
-                ).show()
+            findCustomer(mobile) { customer ->
+                if (customer == null) {
+                    Toast.makeText(
+                        this,
+                        "Register customer first",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    val field = pointsField(customer)
+
+                    customers.document(customer.id)
+                        .update(field, FieldValue.increment(10L))
+                        .addOnSuccessListener {
+                            refreshBalance()
+
+                            Toast.makeText(
+                                this,
+                                "10 Points Added!",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                        .addOnFailureListener { error ->
+                            Toast.makeText(
+                                this,
+                                "Update Failed: ${error.message}",
+                                Toast.LENGTH_LONG
+                            ).show()
+                        }
+                }
             }
         }
 
@@ -257,30 +304,67 @@ class MainActivity : Activity() {
         redeem.text = "REDEEM FREE BURGER (100 POINTS)"
 
         redeem.setOnClickListener {
-            val customer = findCustomer()
+            val mobile = mobileInput.text.toString().trim()
 
-            if (customer == null) {
+            if (mobile.isEmpty()) {
                 Toast.makeText(
                     this,
-                    "Customer not found",
+                    "Enter mobile number",
                     Toast.LENGTH_SHORT
                 ).show()
-            } else if (customer.points >= 100) {
-                customer.points -= 100
-                saveCustomers()
-                refreshBalance()
+                return@setOnClickListener
+            }
 
-                Toast.makeText(
-                    this,
-                    "Free Burger Redeemed!",
-                    Toast.LENGTH_LONG
-                ).show()
-            } else {
-                Toast.makeText(
-                    this,
-                    "100 Points Required",
-                    Toast.LENGTH_SHORT
-                ).show()
+            findCustomer(mobile) { customer ->
+                if (customer == null) {
+                    Toast.makeText(
+                        this,
+                        "Customer not found",
+                        Toast.LENGTH_SHORT
+                    ).show()
+                } else {
+                    val ref = customers.document(customer.id)
+                    val field = pointsField(customer)
+
+                    db.runTransaction { transaction ->
+                        val snapshot = transaction.get(ref)
+                        val points = getPoints(snapshot)
+
+                        if (points < 100) {
+                            throw IllegalStateException(
+                                "100 Points Required"
+                            )
+                        }
+
+                        val newPoints = points - 100
+                        transaction.update(ref, field, newPoints)
+
+                        newPoints
+                    }.addOnSuccessListener { newPoints ->
+                        balance.text = "Points Balance: $newPoints"
+
+                        Toast.makeText(
+                            this,
+                            "Free Burger Redeemed!",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }.addOnFailureListener { error ->
+                        val message =
+                            if (error.message?.contains(
+                                "100 Points Required"
+                            ) == true) {
+                                "100 Points Required"
+                            } else {
+                                "Redeem Failed: ${error.message}"
+                            }
+
+                        Toast.makeText(
+                            this,
+                            message,
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+                }
             }
         }
 
