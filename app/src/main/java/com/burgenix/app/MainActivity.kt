@@ -256,54 +256,97 @@ layout.addView(amountInput)
 
         layout.addView(check)
 
-        val addPoints = Button(this)
-        addPoints.text = "ADD 10 POINTS"
+        
+val addPoints = Button(this)
+addPoints.text = "ADD POINTS FROM PURCHASE"
 
-        addPoints.setOnClickListener {
-            val mobile = mobileInput.text.toString().trim()
+addPoints.setOnClickListener {
+    val mobile = mobileInput.text.toString().trim()
+    val amountText = amountInput.text.toString().trim()
 
-            if (mobile.isEmpty()) {
-                Toast.makeText(
-                    this,
-                    "Enter mobile number",
-                    Toast.LENGTH_SHORT
-                ).show()
-                return@setOnClickListener
-            }
+    if (mobile.isEmpty()) {
+        Toast.makeText(
+            this,
+            "Enter mobile number",
+            Toast.LENGTH_SHORT
+        ).show()
+        return@setOnClickListener
+    }
 
-            findCustomer(mobile) { customer ->
-                if (customer == null) {
+    val amount = try {
+        BigDecimal(amountText)
+    } catch (e: Exception) {
+        Toast.makeText(
+            this,
+            "Enter valid purchase amount",
+            Toast.LENGTH_SHORT
+        ).show()
+        return@setOnClickListener
+    }
+
+    if (amount <= BigDecimal.ZERO) {
+        Toast.makeText(
+            this,
+            "Amount must be greater than zero",
+            Toast.LENGTH_SHORT
+        ).show()
+        return@setOnClickListener
+    }
+
+    val earnedPoints = try {
+        amount.divideToIntegralValue(
+            BigDecimal("50")
+        ).longValueExact()
+    } catch (e: Exception) {
+        0L
+    }
+
+    if (earnedPoints <= 0L) {
+        Toast.makeText(
+            this,
+            "Minimum purchase ₹50 required",
+            Toast.LENGTH_SHORT
+        ).show()
+        return@setOnClickListener
+    }
+
+    findCustomer(mobile) { customer ->
+        if (customer == null) {
+            Toast.makeText(
+                this,
+                "Customer not found. Register first.",
+                Toast.LENGTH_SHORT
+            ).show()
+        } else {
+            val field = pointsField(customer)
+
+            customers.document(customer.id)
+                .update(
+                    field,
+                    FieldValue.increment(earnedPoints)
+                )
+                .addOnSuccessListener {
+                    refreshBalance()
+                    amountInput.text.clear()
+
                     Toast.makeText(
                         this,
-                        "Register customer first",
-                        Toast.LENGTH_SHORT
+                        "$earnedPoints Points Added Successfully!",
+                        Toast.LENGTH_LONG
                     ).show()
-                } else {
-                    val field = pointsField(customer)
-
-                    customers.document(customer.id)
-                        .update(field, FieldValue.increment(10L))
-                        .addOnSuccessListener {
-                            refreshBalance()
-
-                            Toast.makeText(
-                                this,
-                                "10 Points Added!",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                        .addOnFailureListener { error ->
-                            Toast.makeText(
-                                this,
-                                "Update Failed: ${error.message}",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
                 }
-            }
+                .addOnFailureListener { error ->
+                    Toast.makeText(
+                        this,
+                        "Update Failed: ${error.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
         }
+    }
+}
 
-        layout.addView(addPoints)
+layout.addView(addPoints)
 
         val redeem = Button(this)
         redeem.text = "REDEEM FREE BURGER (100 POINTS)"
