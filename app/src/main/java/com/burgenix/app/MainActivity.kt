@@ -97,8 +97,10 @@ class MainActivity : Activity() {
 
             button.setOnClickListener {
                 if (name == "Customer Rewards") {
-                    showRewards()
-                } else {
+    showRewards()
+} else if (name == "New Billing") {
+    showBilling()
+} else {
                     Toast.makeText(
                         this,
                         "$name - Coming Soon",
@@ -112,6 +114,124 @@ class MainActivity : Activity() {
 
         setContentView(layout)
     }
+private fun showBilling() {
+    val scroll = ScrollView(this)
+    val layout = LinearLayout(this)
+    layout.orientation = LinearLayout.VERTICAL
+    layout.setPadding(20, 20, 20, 20)
+    layout.setBackgroundColor(Color.WHITE)
+    scroll.addView(layout)
+
+    val title = TextView(this)
+    title.text = "BURGENIX™ BILLING"
+    title.textSize = 28f
+    title.gravity = Gravity.CENTER
+    title.setTextColor(Color.RED)
+    layout.addView(title)
+
+    val products = listOf(
+        "Aloo Tikki Burger" to 50,
+        "Aloo Tikki Cheese Burger" to 70,
+        "Paneer Tikki Burger" to 70,
+        "Paneer Tikki Cheese Burger" to 90,
+        "Double Tikki Burger" to 90,
+        "Double Tikki Cheese Burger" to 110,
+        "Maharaja Burger" to 120,
+        "Extra Cheese" to 15,
+        "Grilled Veg Sandwich" to 70,
+        "Grilled Veg Cheese Sandwich" to 90,
+        "Grilled Cheese Corn Sandwiches" to 90,
+        "Grilled Veg Double Cheese" to 120,
+        "Grilled Paneer Sandwich" to 90,
+        "Grilled Paneer Cheese Sandwich" to 120,
+        "Labab-Daar Cheese Sandwich" to 130,
+        "K.F.B. Special Triple Layer" to 160,
+        "Coca-Cola" to 0,
+        "Pepsi" to 0,
+        "Fanta" to 0,
+        "Sprite" to 0,
+        "Limca" to 0,
+        "Thums Up" to 0,
+        "Coke Zero" to 0
+    )
+
+    val quantities = mutableMapOf<String, Int>()
+    val totalText = TextView(this)
+    totalText.textSize = 24f
+    totalText.setTextColor(Color.RED)
+
+    fun refreshTotal() {
+        var total = 0
+        products.forEach { item ->
+            total += item.second * (quantities[item.first] ?: 0)
+        }
+        totalText.text = "TOTAL: ₹$total"
+    }
+
+    products.forEach { item ->
+        val row = LinearLayout(this)
+        row.orientation = LinearLayout.HORIZONTAL
+        row.gravity = Gravity.CENTER_VERTICAL
+        row.setPadding(0, 8, 0, 8)
+
+        val name = TextView(this)
+        name.text = "${item.first}\n₹${item.second}"
+        name.textSize = 15f
+        name.layoutParams = LinearLayout.LayoutParams(
+            0,
+            LinearLayout.LayoutParams.WRAP_CONTENT,
+            1f
+        )
+        row.addView(name)
+
+        var qty = 0
+        val qtyText = TextView(this)
+        qtyText.text = "0"
+        qtyText.textSize = 18f
+
+        val minus = Button(this)
+        minus.text = "-"
+
+        minus.setOnClickListener {
+            if (qty > 0) qty--
+            quantities[item.first] = qty
+            qtyText.text = qty.toString()
+            refreshTotal()
+        }
+
+        val plus = Button(this)
+        plus.text = "+"
+
+        plus.setOnClickListener {
+            qty++
+            quantities[item.first] = qty
+            qtyText.text = qty.toString()
+            refreshTotal()
+        }
+
+        row.addView(minus)
+        row.addView(qtyText)
+        row.addView(plus)
+        layout.addView(row)
+
+        val divider = TextView(this)
+        divider.text = "--------------------------------"
+        divider.setTextColor(Color.LTGRAY)
+        layout.addView(divider)
+    }
+
+    layout.addView(totalText)
+    refreshTotal()
+
+    val back = Button(this)
+    back.text = "BACK TO HOME"
+    back.setOnClickListener {
+        showHome()
+    }
+    layout.addView(back)
+
+    setContentView(scroll)
+}
 
     private fun showRewards() {
 
