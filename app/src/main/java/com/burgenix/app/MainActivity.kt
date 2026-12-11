@@ -258,17 +258,14 @@ val generateBill = Button(this)
 generateBill.text = "GENERATE BILL"
 
 generateBill.setOnClickListener {
-    val customerName = customerNameInput.text.toString().trim()
-    val mobile = customerMobileInput.text.toString().trim()
+    
+val customerNameInputText =
+    customerNameInput.text.toString().trim()
+val customerName =
+    if (customerNameInputText.isEmpty()) "Walk-in Customer"
+    else customerNameInputText
 
-    if (customerName.isEmpty() || mobile.length < 10) {
-        Toast.makeText(
-            this,
-            "Enter customer name and valid mobile",
-            Toast.LENGTH_SHORT
-        ).show()
-        return@setOnClickListener
-    }
+val mobile = customerMobileInput.text.toString().trim()
 
     val total = products.sumOf { item ->
         item.second * (quantities[item.first] ?: 0)
@@ -307,23 +304,25 @@ generateBill.setOnClickListener {
 
     generateBill.isEnabled = false
 
-    findCustomer(mobile) { customer ->
-        val batch = db.batch()
-        val billRef = db.collection("bills").document(billNumber)
+    
+val saveBill: (DocumentSnapshot?) -> Unit = { customer ->
+    val batch = db.batch()
+    val billRef = db.collection("bills").document(billNumber)
 
-        val billData = hashMapOf<String, Any>(
-            "billNumber" to billNumber,
-            "customerName" to customerName,
-            "mobile" to mobile,
-            "items" to billItems,
-            "total" to total,
-            "paymentMethod" to paymentMethod,
-            "pointsEarned" to earnedPoints,
-            "createdAt" to FieldValue.serverTimestamp()
-        )
+    val billData = hashMapOf<String, Any>(
+        "billNumber" to billNumber,
+        "customerName" to customerName,
+        "mobile" to mobile,
+        "items" to billItems,
+        "total" to total,
+        "paymentMethod" to paymentMethod,
+        "pointsEarned" to earnedPoints,
+        "createdAt" to FieldValue.serverTimestamp()
+    )
 
-        batch.set(billRef, billData)
+    batch.set(billRef, billData)
 
+    if (mobile.isNotEmpty()) {
         if (customer != null) {
             if (earnedPoints > 0) {
                 batch.update(
@@ -341,26 +340,35 @@ generateBill.setOnClickListener {
             )
             batch.set(newCustomer, customerData)
         }
-
-        batch.commit()
-            .addOnSuccessListener {
-                Toast.makeText(
-                    this,
-                    "Bill Saved: $billNumber\nPoints Added: $earnedPoints",
-                    Toast.LENGTH_LONG
-                ).show()
-                generateBill.isEnabled = true
-            }
-            .addOnFailureListener { error ->
-                generateBill.isEnabled = true
-                Toast.makeText(
-                    this,
-                    "Bill Save Failed: ${error.message}",
-                    Toast.LENGTH_LONG
-                ).show()
-            }
     }
+
+    batch.commit()
+        .addOnSuccessListener {
+            Toast.makeText(
+                this,
+                "Bill Saved: $billNumber\nPoints Added: ${
+                    if (mobile.isNotEmpty()) earnedPoints else 0
+                }",
+                Toast.LENGTH_LONG
+            ).show()
+            generateBill.isEnabled = true
+        }
+        .addOnFailureListener { error ->
+            generateBill.isEnabled = true
+            Toast.makeText(
+                this,
+                "Bill Save Failed: ${error.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
 }
+
+if (mobile.isEmpty()) {
+    saveBill(null)
+} else {
+    findCustomer(mobile, saveBill)
+}
+
 
 layout.addView(generateBill) 
 
