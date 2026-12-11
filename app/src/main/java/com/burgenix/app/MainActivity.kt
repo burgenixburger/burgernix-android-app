@@ -345,57 +345,168 @@ private fun showBilling() {
         totalText.text = "TOTAL: ₹$total"
     }
 
-    products.forEach { item ->
-        val row = LinearLayout(this)
-        row.orientation = LinearLayout.HORIZONTAL
-        row.gravity = Gravity.CENTER_VERTICAL
-        row.setPadding(0, 8, 0, 8)
+    
+val contentRow = LinearLayout(this)
+contentRow.orientation = LinearLayout.HORIZONTAL
 
-        val name = TextView(this)
-        name.text = "${item.first}\n₹${item.second}"
-        name.textSize = 15f
-        name.layoutParams = LinearLayout.LayoutParams(
-            0,
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-            1f
-        )
-        row.addView(name)
+val categoryColumn = LinearLayout(this)
+categoryColumn.orientation = LinearLayout.VERTICAL
 
-        var qty = 0
-        val qtyText = TextView(this)
-        qtyText.text = "0"
-        qtyText.textSize = 18f
+val gridColumn = LinearLayout(this)
+gridColumn.orientation = LinearLayout.VERTICAL
 
-        val minus = Button(this)
-        minus.text = "-"
 
-        minus.setOnClickListener {
-            if (qty > 0) qty--
-            quantities[item.first] = qty
-            qtyText.text = qty.toString()
-            refreshTotal()
-        }
-
-        val plus = Button(this)
-        plus.text = "+"
-
-        plus.setOnClickListener {
-            qty++
-            quantities[item.first] = qty
-            qtyText.text = qty.toString()
-            refreshTotal()
-        }
-
-        row.addView(minus)
-        row.addView(qtyText)
-        row.addView(plus)
-        layout.addView(row)
-
-        val divider = TextView(this)
-        divider.text = "--------------------------------"
-        divider.setTextColor(Color.LTGRAY)
-        layout.addView(divider)
+fun categoryFor(name: String): String {
+    val n = name.lowercase()
+    return when {
+        n.contains("burger") -> "Burgers"
+        n.contains("sandwich") -> "Sandwich"
+        n.contains("coke") ||
+        n.contains("pepsi") ||
+        n.contains("fanta") ||
+        n.contains("sprite") ||
+        n.contains("limca") ||
+        n.contains("thums up") -> "Drinks"
+        else -> "Other"
     }
+}
+
+
+fun renderProducts(filter: String) {
+    gridColumn.removeAllViews()
+
+    val filtered = products.filter {
+        filter == "All" || categoryFor(it.first) == filter
+    }
+
+    filtered.chunked(4).forEach { group ->
+        val productRow = LinearLayout(this)
+        productRow.orientation = LinearLayout.HORIZONTAL
+
+        group.forEach { item ->
+            val card = LinearLayout(this)
+            card.orientation = LinearLayout.VERTICAL
+            card.gravity = Gravity.CENTER
+            card.setPadding(4, 8, 4, 8)
+            card.setBackgroundColor(Color.rgb(245, 245, 245))
+
+            val icon = TextView(this)
+            icon.text = when (categoryFor(item.first)) {
+                "Burgers" -> "🍔"
+                "Sandwich" -> "🥪"
+                else -> "🥤"
+            }
+            icon.textSize = 27f
+            icon.gravity = Gravity.CENTER
+            card.addView(icon)
+
+            val name = TextView(this)
+            name.text = item.first
+            name.textSize = 11f
+            name.gravity = Gravity.CENTER
+            name.setTextColor(Color.BLACK)
+            card.addView(name)
+
+            val price = TextView(this)
+            price.text = "Rs. ${item.second}"
+            price.textSize = 12f
+            price.gravity = Gravity.CENTER
+            price.setTextColor(Color.RED)
+            card.addView(price)
+
+            val qtyRow = LinearLayout(this)
+            qtyRow.gravity = Gravity.CENTER
+
+            var qty = quantities[item.first] ?: 0
+
+            val minus = Button(this)
+            minus.text = "-"
+            minus.textSize = 12f
+
+            val qtyText = TextView(this)
+            qtyText.text = qty.toString()
+            qtyText.textSize = 13f
+            qtyText.setTextColor(Color.BLACK)
+            qtyText.gravity = Gravity.CENTER
+
+            val plus = Button(this)
+            plus.text = "+"
+            plus.textSize = 12f
+
+            minus.setOnClickListener {
+                if (qty > 0) qty--
+                quantities[item.first] = qty
+                qtyText.text = qty.toString()
+                refreshTotal()
+            }
+
+            plus.setOnClickListener {
+                qty++
+                quantities[item.first] = qty
+                qtyText.text = qty.toString()
+                refreshTotal()
+            }
+
+            qtyRow.addView(minus)
+            qtyRow.addView(qtyText)
+            qtyRow.addView(plus)
+            card.addView(qtyRow)
+
+            val cardParams = LinearLayout.LayoutParams(
+                0,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                1f
+            )
+            cardParams.setMargins(3, 3, 3, 3)
+            productRow.addView(card, cardParams)
+        }
+
+        gridColumn.addView(productRow)
+    }
+}
+
+fun addCategory(label: String, filter: String) {
+    val button = Button(this)
+    button.text = label
+    button.textSize = 11f
+    button.isAllCaps = false
+    button.setOnClickListener {
+        renderProducts(filter)
+    }
+
+    categoryColumn.addView(
+        button,
+        LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            58
+        )
+    )
+}
+
+addCategory("All Items", "All")
+addCategory("🍔 Burgers", "Burgers")
+addCategory("🥪 Sandwich", "Sandwich")
+addCategory("🥤 Drinks", "Drinks")
+addCategory("📦 Other", "Other")
+contentRow.addView(
+    categoryColumn,
+    LinearLayout.LayoutParams(
+        (92 * resources.displayMetrics.density).toInt(),
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    )
+)
+
+contentRow.addView(
+    gridColumn,
+    LinearLayout.LayoutParams(
+        0,
+        LinearLayout.LayoutParams.WRAP_CONTENT,
+        1f
+    )
+)
+
+renderProducts("All")
+layout.addView(contentRow)
 
     layout.addView(totalText)
     refreshTotal()
@@ -416,7 +527,7 @@ paymentTitle.setTextColor(Color.BLACK)
 layout.addView(paymentTitle)
 
 val paymentGroup = RadioGroup(this)
-paymentGroup.orientation = RadioGroup.VERTICAL
+paymentGroup.orientation = RadioGroup.HORIZONTAL
 
 val cashOption = RadioButton(this)
 cashOption.text = "Cash"
@@ -427,7 +538,10 @@ val upiOption = RadioButton(this)
 upiOption.text = "UPI"
 upiOption.id = 1002
 paymentGroup.addView(upiOption)
-
+val bankOption = RadioButton(this)
+bankOption.text = "Bank"
+bankOption.id = 1003
+paymentGroup.addView(bankOption)
 cashOption.isChecked = true
 layout.addView(paymentGroup)
 
@@ -472,9 +586,11 @@ val mobile = customerMobileInput.text.toString().trim()
         return@setOnClickListener
     }
 
-    val paymentMethod =
-        if (paymentGroup.checkedRadioButtonId == 1002) "UPI"
-        else "Cash"
+    val paymentMethod = when (paymentGroup.checkedRadioButtonId) {
+    1002 -> "UPI"
+    1003 -> "Bank"
+    else -> "Cash"
+    }
 
     val earnedPoints = (total / 50).toLong()
     val billNumber = "BG${System.currentTimeMillis()}"
@@ -587,7 +703,7 @@ val itemLines = billItems.joinToString("\n") { item ->
     val qty = item["quantity"].toString()
     val subtotal = item["subtotal"].toString()
 
-    "$name x $qty\n   Rs. $subtotal"
+"$name\n   Qty: $qty    Rs. $subtotal"
 }
 
 
@@ -595,12 +711,11 @@ val itemLines = billItems.joinToString("\n") { item ->
 
 
 receipt.text = """
-    BURGENIX BURGER
+      BURGENIX BURGER
    Real taste, every time.
 
     Opposite Munna Lal Power
-     House, Gwalior Road
-         Jhansi
+    House, Gwalior Road Jhansi
      Mobile: 9194147569
 
 --------------------------------
@@ -646,8 +761,9 @@ receipt.textSize = 10f
 
     layout.addView(back)
 
-    scroll.addView(layout)
-    printToPrinter(receipt.text.toString())
+scroll.addView(layout)
+setContentView(scroll)
+printToPrinter(receipt.text.toString())
 }
 
     private fun showRewards() {
