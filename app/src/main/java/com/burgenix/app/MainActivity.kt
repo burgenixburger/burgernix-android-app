@@ -387,7 +387,7 @@ fun categoryFor(name: String): String {
         n.contains("sandwich") -> "Sandwich"
         n.contains("coke") ||
         n.contains("pepsi") ||
-        n.contains("fanta") ||y
+        n.contains("fanta") ||
         n.contains("sprite") ||
         n.contains("limca") ||
         n.contains("thums up") -> "Drinks"
