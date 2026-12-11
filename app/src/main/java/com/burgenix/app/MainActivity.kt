@@ -581,25 +581,27 @@ private fun showReceipt(
         java.util.Locale.getDefault()
     ).format(java.util.Date())
 
-    val itemLines = billItems.joinToString("\n") { item ->
-        val name = item["name"].toString()
-        val qty = item["quantity"].toString()
-        val subtotal = item["subtotal"].toString()
+    
+val itemLines = billItems.joinToString("\n") { item ->
+    val name = item["name"].toString()
+    val qty = item["quantity"].toString()
+    val subtotal = item["subtotal"].toString()
 
-        "$name x $qty\n  Rs. $subtotal"
-    }
+    "$name x $qty\n   Rs. $subtotal"
+}
+
 
     val receipt = TextView(this)
 
-    
 
 receipt.text = """
-        BURGENIX BURGER
-       Real taste, every time.
+    BURGENIX BURGER
+   Real taste, every time.
 
-    Opposite Munna Lal Power House
-       Gwalior Road, Jhansi
-          Mobile: 9194147569
+    Opposite Munna Lal Power
+     House, Gwalior Road
+         Jhansi
+     Mobile: 9194147569
 
 --------------------------------
              RECEIPT
@@ -617,9 +619,10 @@ Payment: $paymentMethod
 Points Earned: $earnedPoints
 --------------------------------
 
-Thank You!
-Visit Again!
+          Thank You!
+          Visit Again!
 """.trimIndent()
+
 
 receipt.textSize = 10f
     receipt.typeface = android.graphics.Typeface.MONOSPACE
