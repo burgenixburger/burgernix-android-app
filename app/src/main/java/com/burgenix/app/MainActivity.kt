@@ -339,14 +339,14 @@ private fun showBilling() {
         "Double Tikki Cheese Burger" to 110,
         "Maharaja Burger" to 120,
         "Extra Cheese" to 15,
-        "Grilled Veg Sandwich" to 70,
-        "Grilled Veg Cheese Sandwich" to 90,
-        "Grilled Cheese Corn Sandwiches" to 90,
-        "Grilled Veg Double Cheese" to 120,
-        "Grilled Paneer Sandwich" to 90,
-        "Grilled Paneer Cheese Sandwich" to 120,
-        "Labab-Daar Cheese Sandwich" to 130,
-        "K.F.B. Special Triple Layer" to 160,
+        " Veg Sandwich" to 70,
+        " Veg Cheese Sandwich" to 90,
+        " Cheese Corn Sandwiches" to 90,
+        " Veg Double Cheese" to 120,
+        " Paneer Sandwich" to 90,
+        " Paneer Cheese Sandwich" to 120,
+        "Labab-Daar Sandwich" to 130,
+        "K.F.B. Triple Layer" to 160,
         "Coca-Cola" to 0,
         "Pepsi" to 0,
         "Fanta" to 0,
@@ -732,8 +732,7 @@ val itemLines = billItems.joinToString("\n") { item ->
     val name = item["name"].toString()
     val qty = item["quantity"].toString()
     val subtotal = item["subtotal"].toString()
-
-"$name\n   Qty: $qty    Rs. $subtotal"
+String.format("%-14s x%-2s Rs.%4s", name.take(14), qty, subtotal)
 }
 
 
