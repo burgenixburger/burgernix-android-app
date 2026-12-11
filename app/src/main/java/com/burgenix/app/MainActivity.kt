@@ -470,6 +470,7 @@ fun addCategory(label: String, filter: String) {
     button.text = label
     button.textSize = 11f
     button.isAllCaps = false
+    button.setTextColor(Color.BLACK)
     button.setOnClickListener {
         renderProducts(filter)
     }
@@ -711,13 +712,12 @@ val itemLines = billItems.joinToString("\n") { item ->
 
 
 receipt.text = """
-      BURGENIX BURGER
-   Real taste, every time.
+       BURGENIX BURGER
+    Real taste, every time.
 
     Opposite Munna Lal Power
     House, Gwalior Road Jhansi
      Mobile: 9194147569
-
 --------------------------------
              RECEIPT
 Date: $dateTime
@@ -739,7 +739,7 @@ Points Earned: $earnedPoints
 """.trimIndent()
 
 
-receipt.textSize = 10f
+receipt.textSize = 07f
     receipt.typeface = android.graphics.Typeface.MONOSPACE
     receipt.setTextColor(Color.BLACK)
     layout.addView(receipt)
