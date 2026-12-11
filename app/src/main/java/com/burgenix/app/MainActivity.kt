@@ -402,7 +402,7 @@ fun renderProducts(filter: String) {
     val filtered = products.filter {
         filter == "All" || categoryFor(it.first) == filter
     }
-val columns = if (resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 4 else 3
+val columns = if (resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 4 else 2
 filtered.chunked(columns).forEach { group ->
         val productRow = LinearLayout(this)
         productRow.orientation = LinearLayout.HORIZONTAL
@@ -732,7 +732,7 @@ val itemLines = billItems.joinToString("\n") { item ->
     val name = item["name"].toString()
     val qty = item["quantity"].toString()
     val subtotal = item["subtotal"].toString()
-String.format("%-14s x%-2s Rs.%4s", name.take(14), qty, subtotal)
+"${name.take(20)} x$qty Rs.$subtotal"
 }
 
 
