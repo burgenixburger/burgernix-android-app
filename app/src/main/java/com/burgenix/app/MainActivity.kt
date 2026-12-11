@@ -511,34 +511,36 @@ private fun showReceipt(
 
     val receipt = TextView(this)
 
-    receipt.text = """
-        BURGENIX BURGER
-        Real taste, every time.
+    
+receipt.text = """
+    BURGENIX BURGER
+    Real taste, every time.
 
-        Opposite Munna Lal Power House
-        Gwalior Road, Jhansi
-        Mobile: 9194147569
+    Opposite Munna Lal Power House
+    Gwalior Road, Jhansi
+    Mobile: 9194147569
 
-        -------- RECEIPT --------
-        Date: $dateTime
-        Bill No: $billNumber
-        Customer: $customerName
-        Mobile: ${mobile.ifBlank { "-" }}
+    ------------------------------
+              RECEIPT
+    Date: $dateTime
+    Bill No: $billNumber
+    Customer: $customerName
+    Mobile: ${mobile.ifBlank { "-" }}
 
-        ITEMS:
-        $itemLines
+    ITEMS:
+    $itemLines
 
-        ------------------------
-        TOTAL: Rs. $total
-        Payment: $paymentMethod
-        Points Earned: $earnedPoints
-        ------------------------
+    ------------------------------
+    TOTAL: Rs. $total
+    Payment: $paymentMethod
+    Points Earned: $earnedPoints
+    ------------------------------
 
-        Thank You!
-        Visit Again!
-    """.trimIndent()
+    Thank You!
+    Visit Again!
+""".trimIndent()
 
-    receipt.textSize = 12f
+receipt.textSize = 10f
     receipt.typeface = android.graphics.Typeface.MONOSPACE
     receipt.setTextColor(Color.BLACK)
     layout.addView(receipt)
