@@ -57,63 +57,102 @@ class MainActivity : Activity() {
         else "points"
     }
 
-    private fun showHome() {
-        val layout = LinearLayout(this)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.setPadding(24, 32, 24, 24)
-        layout.setBackgroundColor(Color.WHITE)
+    
+private fun showHome() {
+    val scroll = ScrollView(this)
+    val layout = LinearLayout(this)
+    layout.orientation = LinearLayout.VERTICAL
+    layout.setPadding(20, 28, 20, 24)
+    layout.setBackgroundColor(Color.rgb(248, 248, 248))
+    scroll.addView(layout)
 
-        val title = TextView(this)
-        title.text = "BURGENIX™"
-        title.textSize = 32f
-        title.gravity = Gravity.CENTER
-        title.setTextColor(Color.RED)
-        layout.addView(title)
+    val title = TextView(this)
+    title.text = "BURGENIX™"
+    title.textSize = 34f
+    title.gravity = Gravity.CENTER
+    title.setTextColor(Color.RED)
+    title.setPadding(0, 12, 0, 4)
+    layout.addView(title)
 
-        val subtitle = TextView(this)
-        subtitle.text = "Real taste, every time."
-        subtitle.textSize = 18f
-        subtitle.gravity = Gravity.CENTER
-        layout.addView(subtitle)
+    val subtitle = TextView(this)
+    subtitle.text = "Real taste, every time."
+    subtitle.textSize = 17f
+    subtitle.gravity = Gravity.CENTER
+    subtitle.setTextColor(Color.DKGRAY)
+    layout.addView(subtitle)
 
-        val heading = TextView(this)
-        heading.text = "\nBurger Cafe Management"
-        heading.textSize = 22f
-        layout.addView(heading)
+    val heading = TextView(this)
+    heading.text = "\nBURGENIX BUSINESS DASHBOARD"
+    heading.textSize = 20f
+    heading.gravity = Gravity.CENTER
+    heading.setTextColor(Color.BLACK)
+    heading.setPadding(0, 20, 0, 16)
+    layout.addView(heading)
 
-        val buttons = listOf(
-            "New Billing",
-            "Daily Sales Report",
-            "Kitchen Order Token",
-            "Stock & Inventory",
-            "Customer Rewards",
-            "Payment History",
-            "Admin Panel"
+    val info = TextView(this)
+    info.text = "Manage your cafe from one place"
+    info.textSize = 15f
+    info.gravity = Gravity.CENTER
+    info.setTextColor(Color.DKGRAY)
+    layout.addView(info)
+
+    fun addTile(name: String, color: Int, action: () -> Unit) {
+        val button = Button(this)
+        button.text = name
+        button.textSize = 16f
+        button.isAllCaps = false
+        button.setTextColor(Color.WHITE)
+        button.setBackgroundTintList(
+            android.content.res.ColorStateList.valueOf(color)
         )
+        button.setOnClickListener { action() }
 
-        buttons.forEach { name ->
-            val button = Button(this)
-            button.text = name
-
-            button.setOnClickListener {
-                if (name == "Customer Rewards") {
-    showRewards()
-} else if (name == "New Billing") {
-    showBilling()
-} else {
-                    Toast.makeText(
-                        this,
-                        "$name - Coming Soon",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                }
-            }
-
-            layout.addView(button)
-        }
-
-        setContentView(layout)
+        val params = LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT,
+            65
+        )
+        params.setMargins(0, 8, 0, 8)
+        layout.addView(button, params)
     }
+
+    addTile("🧾  NEW BILLING", Color.RED) {
+        showBilling()
+    }
+
+    addTile("📊  DAILY SALES REPORT", Color.DKGRAY) {
+        Toast.makeText(this, "Sales Report Coming Soon", Toast.LENGTH_SHORT).show()
+    }
+
+    addTile("🍔  KITCHEN ORDER TOKEN", Color.rgb(180, 90, 0)) {
+        Toast.makeText(this, "Kitchen Token Coming Soon", Toast.LENGTH_SHORT).show()
+    }
+
+    addTile("📦  STOCK & INVENTORY", Color.rgb(70, 70, 70)) {
+        Toast.makeText(this, "Inventory Coming Soon", Toast.LENGTH_SHORT).show()
+    }
+
+    addTile("⭐  CUSTOMER REWARDS", Color.rgb(210, 160, 0)) {
+        showRewards()
+    }
+
+    addTile("💳  PAYMENT HISTORY", Color.rgb(40, 110, 100)) {
+        Toast.makeText(this, "Payment History Coming Soon", Toast.LENGTH_SHORT).show()
+    }
+
+    addTile("⚙️  ADMIN PANEL", Color.BLACK) {
+        Toast.makeText(this, "Admin Panel Coming Soon", Toast.LENGTH_SHORT).show()
+    }
+
+    val footer = TextView(this)
+    footer.text = "\nBURGENIX™ | Thank You!"
+    footer.textSize = 14f
+    footer.gravity = Gravity.CENTER
+    footer.setTextColor(Color.DKGRAY)
+    layout.addView(footer)
+
+    setContentView(scroll)
+}
+
 private fun showBilling() {
     val scroll = ScrollView(this)
     val layout = LinearLayout(this)
