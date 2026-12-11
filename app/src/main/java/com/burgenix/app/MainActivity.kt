@@ -479,6 +479,7 @@ layout.addView(generateBill)
 
     setContentView(scroll)
 }
+
 private fun showReceipt(
     billNumber: String,
     customerName: String,
@@ -490,60 +491,80 @@ private fun showReceipt(
 ) {
     val scroll = ScrollView(this)
     val layout = LinearLayout(this)
+
     layout.orientation = LinearLayout.VERTICAL
-    layout.setPadding(24, 24, 24, 24)
+    layout.setPadding(16, 20, 16, 20)
     layout.setBackgroundColor(Color.WHITE)
 
+    val dateTime = java.text.SimpleDateFormat(
+        "dd-MM-yyyy  hh:mm a",
+        java.util.Locale.getDefault()
+    ).format(java.util.Date())
+
+    val itemLines = billItems.joinToString("\n") { item ->
+        val name = item["name"].toString()
+        val qty = item["quantity"].toString()
+        val subtotal = item["subtotal"].toString()
+
+        "$name x $qty\n  Rs. $subtotal"
+    }
+
     val receipt = TextView(this)
+
     receipt.text = """
-            BURGENIX BURGER™
-    Real taste, every time.
+        BURGENIX BURGER
+        Real taste, every time.
 
-    Opposite Munna Lal Power House
-    Gwalior Road, Jhansi
-    Mobile: 9194147569
+        Opposite Munna Lal Power House
+        Gwalior Road, Jhansi
+        Mobile: 9194147569
 
-    RECEIPT
+        -------- RECEIPT --------
+        Date: $dateTime
         Bill No: $billNumber
         Customer: $customerName
-        Mobile: $mobile
+        Mobile: ${mobile.ifBlank { "-" }}
 
         ITEMS:
-        
-${billItems.joinToString("\n") { item ->
-    "${item["name"]} x ${item["quantity"]} = ₹${item["subtotal"]}"
-}}
-    
-        -------------------------
-        TOTAL: ₹$total
+        $itemLines
+
+        ------------------------
+        TOTAL: Rs. $total
         Payment: $paymentMethod
         Points Earned: $earnedPoints
-        -------------------------
+        ------------------------
+
         Thank You!
         Visit Again!
     """.trimIndent()
 
-    receipt.textSize = 18f
+    receipt.textSize = 12f
+    receipt.typeface = android.graphics.Typeface.MONOSPACE
     receipt.setTextColor(Color.BLACK)
     layout.addView(receipt)
-val printButton = Button(this)
-printButton.text = "PRINT RECEIPT"
 
-printButton.setOnClickListener {
-    printToPrinter(receipt.text.toString())
-}
+    val printButton = Button(this)
+    printButton.text = "PRINT RECEIPT"
 
-layout.addView(printButton)
+    printButton.setOnClickListener {
+        printToPrinter(receipt.text.toString())
+    }
+
+    layout.addView(printButton)
+
     val back = Button(this)
     back.text = "BACK TO HOME"
+
     back.setOnClickListener {
         showHome()
     }
+
     layout.addView(back)
 
     scroll.addView(layout)
     setContentView(scroll)
 }
+
     private fun showRewards() {
 
         val scroll = ScrollView(this)
