@@ -56,7 +56,31 @@ private fun printToPrinter(receiptText: String) {
             socket.connect()
 
             val output = socket.outputStream
-            output.write(receiptText.toByteArray(Charsets.UTF_8))
+            val itemsStart = receiptText.indexOf("ITEMS:")
+val itemsEnd = receiptText.indexOf("----------------", itemsStart)
+
+if (itemsStart >= 0 && itemsEnd > itemsStart) {
+    output.write(
+        receiptText.substring(0, itemsStart)
+            .toByteArray(Charsets.UTF_8)
+    )
+
+    output.write(byteArrayOf(27, 77, 1))
+
+    output.write(
+        receiptText.substring(itemsStart, itemsEnd)
+            .toByteArray(Charsets.UTF_8)
+    )
+
+    output.write(byteArrayOf(27, 77, 0))
+
+    output.write(
+        receiptText.substring(itemsEnd)
+            .toByteArray(Charsets.UTF_8)
+    )
+} else {
+    output.write(receiptText.toByteArray(Charsets.UTF_8))
+}
             output.write(byteArrayOf(10, 10, 10))
             output.flush()
 
@@ -363,7 +387,7 @@ fun categoryFor(name: String): String {
         n.contains("sandwich") -> "Sandwich"
         n.contains("coke") ||
         n.contains("pepsi") ||
-        n.contains("fanta") ||
+        n.contains("fanta") ||y
         n.contains("sprite") ||
         n.contains("limca") ||
         n.contains("thums up") -> "Drinks"
@@ -378,8 +402,8 @@ fun renderProducts(filter: String) {
     val filtered = products.filter {
         filter == "All" || categoryFor(it.first) == filter
     }
-
-    filtered.chunked(4).forEach { group ->
+val columns = if (resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 4 else 3
+filtered.chunked(columns).forEach { group ->
         val productRow = LinearLayout(this)
         productRow.orientation = LinearLayout.HORIZONTAL
 
@@ -428,7 +452,12 @@ fun renderProducts(filter: String) {
             qtyText.textSize = 13f
             qtyText.setTextColor(Color.BLACK)
             qtyText.gravity = Gravity.CENTER
-
+icon.setOnClickListener {
+    qty++
+    quantities[item.first] = qty
+    qtyText.text = qty.toString()
+    refreshTotal()
+}
             val plus = Button(this)
             plus.text = "+"
             plus.textSize = 12f
@@ -739,7 +768,7 @@ Points Earned: $earnedPoints
 """.trimIndent()
 
 
-receipt.textSize = 07f
+receipt.textSize = 10f
     receipt.typeface = android.graphics.Typeface.MONOSPACE
     receipt.setTextColor(Color.BLACK)
     layout.addView(receipt)
