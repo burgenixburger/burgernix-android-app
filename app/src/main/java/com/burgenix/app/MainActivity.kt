@@ -396,6 +396,7 @@ val saveBill: (DocumentSnapshot?) -> Unit = { customer ->
                 }",
                 Toast.LENGTH_LONG
             ).show()
+            showReceipt(billNumber, customerName, mobile, billItems, total, paymentMethod, earnedPoints)
             generateBill.isEnabled = true
         }
         .addOnFailureListener { error ->
@@ -426,7 +427,57 @@ layout.addView(generateBill)
 
     setContentView(scroll)
 }
+private fun showReceipt(
+    billNumber: String,
+    customerName: String,
+    mobile: String,
+    billItems: List<String>,
+    total: Any,
+    paymentMethod: String,
+    earnedPoints: Long
+) {
+    val scroll = ScrollView(this)
+    val layout = LinearLayout(this)
+    layout.orientation = LinearLayout.VERTICAL
+    layout.setPadding(24, 24, 24, 24)
+    layout.setBackgroundColor(Color.WHITE)
 
+    val receipt = TextView(this)
+    receipt.text = """
+        BURGENIX™
+        Real taste, every time.
+
+        -------- RECEIPT --------
+        Bill No: $billNumber
+        Customer: $customerName
+        Mobile: $mobile
+
+        ITEMS:
+        ${billItems.joinToString("\n")}
+
+        -------------------------
+        TOTAL: ₹$total
+        Payment: $paymentMethod
+        Points Earned: $earnedPoints
+        -------------------------
+        Thank You!
+        Visit Again!
+    """.trimIndent()
+
+    receipt.textSize = 18f
+    receipt.setTextColor(Color.BLACK)
+    layout.addView(receipt)
+
+    val back = Button(this)
+    back.text = "BACK TO HOME"
+    back.setOnClickListener {
+        showHome()
+    }
+    layout.addView(back)
+
+    scroll.addView(layout)
+    setContentView(scroll)
+}
     private fun showRewards() {
 
         val scroll = ScrollView(this)
