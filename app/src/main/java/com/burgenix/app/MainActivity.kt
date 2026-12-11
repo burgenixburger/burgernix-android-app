@@ -444,10 +444,14 @@ private fun showReceipt(
 
     val receipt = TextView(this)
     receipt.text = """
-        BURGENIX™
-        Real taste, every time.
+            BURGENIX BURGER™
+    Real taste, every time.
 
-        -------- RECEIPT --------
+    Opposite Munna Lal Power House
+    Gwalior Road, Jhansi
+    Mobile: 9194147569
+
+    RECEIPT
         Bill No: $billNumber
         Customer: $customerName
         Mobile: $mobile
