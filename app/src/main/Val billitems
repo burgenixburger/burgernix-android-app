@@ -431,7 +431,7 @@ private fun showReceipt(
     billNumber: String,
     customerName: String,
     mobile: String,
-    billItems: List<String>,
+    billItems: List<HashMap<String, Any>>,
     total: Any,
     paymentMethod: String,
     earnedPoints: Long
@@ -453,8 +453,11 @@ private fun showReceipt(
         Mobile: $mobile
 
         ITEMS:
-        ${billItems.joinToString("\n")}
-
+        
+${billItems.joinToString("\n") { item ->
+    "${item["name"]} x ${item["quantity"]} = ₹${item["subtotal"]}"
+}}
+    
         -------------------------
         TOTAL: ₹$total
         Payment: $paymentMethod
