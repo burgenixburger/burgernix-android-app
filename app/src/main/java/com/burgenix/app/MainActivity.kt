@@ -368,7 +368,7 @@ if (mobile.isEmpty()) {
 } else {
     findCustomer(mobile, saveBill)
 }
-
+}
 
 layout.addView(generateBill) 
 
