@@ -223,6 +223,147 @@ private fun showBilling() {
     layout.addView(totalText)
     refreshTotal()
 
+val customerNameInput = EditText(this)
+customerNameInput.hint = "Customer Name"
+layout.addView(customerNameInput)
+
+val customerMobileInput = EditText(this)
+customerMobileInput.hint = "Customer Mobile Number"
+customerMobileInput.inputType = InputType.TYPE_CLASS_PHONE
+layout.addView(customerMobileInput)
+
+val paymentTitle = TextView(this)
+paymentTitle.text = "Select Payment Method"
+paymentTitle.textSize = 18f
+paymentTitle.setTextColor(Color.BLACK)
+layout.addView(paymentTitle)
+
+val paymentGroup = RadioGroup(this)
+paymentGroup.orientation = RadioGroup.VERTICAL
+
+val cashOption = RadioButton(this)
+cashOption.text = "Cash"
+cashOption.id = 1001
+paymentGroup.addView(cashOption)
+
+val upiOption = RadioButton(this)
+upiOption.text = "UPI"
+upiOption.id = 1002
+paymentGroup.addView(upiOption)
+
+cashOption.isChecked = true
+layout.addView(paymentGroup)
+
+val generateBill = Button(this)
+generateBill.text = "GENERATE BILL"
+
+generateBill.setOnClickListener {
+    val customerName = customerNameInput.text.toString().trim()
+    val mobile = customerMobileInput.text.toString().trim()
+
+    if (customerName.isEmpty() || mobile.length < 10) {
+        Toast.makeText(
+            this,
+            "Enter customer name and valid mobile",
+            Toast.LENGTH_SHORT
+        ).show()
+        return@setOnClickListener
+    }
+
+    val total = products.sumOf { item ->
+        item.second * (quantities[item.first] ?: 0)
+    }
+
+    val billItems = products.mapNotNull { item ->
+        val qty = quantities[item.first] ?: 0
+
+        if (qty > 0) {
+            hashMapOf<String, Any>(
+                "name" to item.first,
+                "price" to item.second,
+                "quantity" to qty,
+                "subtotal" to (item.second * qty)
+            )
+        } else {
+            null
+        }
+    }
+
+    if (billItems.isEmpty()) {
+        Toast.makeText(
+            this,
+            "Please select at least one item",
+            Toast.LENGTH_SHORT
+        ).show()
+        return@setOnClickListener
+    }
+
+    val paymentMethod =
+        if (paymentGroup.checkedRadioButtonId == 1002) "UPI"
+        else "Cash"
+
+    val earnedPoints = (total / 50).toLong()
+    val billNumber = "BG${System.currentTimeMillis()}"
+
+    generateBill.isEnabled = false
+
+    findCustomer(mobile) { customer ->
+        val batch = db.batch()
+        val billRef = db.collection("bills").document(billNumber)
+
+        val billData = hashMapOf<String, Any>(
+            "billNumber" to billNumber,
+            "customerName" to customerName,
+            "mobile" to mobile,
+            "items" to billItems,
+            "total" to total,
+            "paymentMethod" to paymentMethod,
+            "pointsEarned" to earnedPoints,
+            "createdAt" to FieldValue.serverTimestamp()
+        )
+
+        batch.set(billRef, billData)
+
+        if (customer != null) {
+            if (earnedPoints > 0) {
+                batch.update(
+                    customers.document(customer.id),
+                    pointsField(customer),
+                    FieldValue.increment(earnedPoints)
+                )
+            }
+        } else {
+            val newCustomer = customers.document()
+            val customerData = hashMapOf<String, Any>(
+                "name" to customerName,
+                "mobile" to mobile,
+                "points" to earnedPoints
+            )
+            batch.set(newCustomer, customerData)
+        }
+
+        batch.commit()
+            .addOnSuccessListener {
+                Toast.makeText(
+                    this,
+                    "Bill Saved: $billNumber\nPoints Added: $earnedPoints",
+                    Toast.LENGTH_LONG
+                ).show()
+                generateBill.isEnabled = true
+            }
+            .addOnFailureListener { error ->
+                generateBill.isEnabled = true
+                Toast.makeText(
+                    this,
+                    "Bill Save Failed: ${error.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+    }
+}
+
+layout.addView(generateBill) 
+
     val back = Button(this)
     back.text = "BACK TO HOME"
     back.setOnClickListener {
