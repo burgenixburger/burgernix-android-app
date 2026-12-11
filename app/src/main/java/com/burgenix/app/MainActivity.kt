@@ -11,8 +11,18 @@ import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
 import java.math.BigDecimal
+import android.Manifest
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothDevice
+import android.bluetooth.BluetoothSocket
+import android.content.pm.PackageManager
+import android.os.Build
+import java.io.OutputStream
+import java.util.UUID
 class MainActivity : Activity() {
-
+private val printerMac = "C8:47:8C:4E:63:3F"
+private val printerUUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
+    
     private val db by lazy {
         FirebaseFirestore.getInstance()
     }
@@ -24,7 +34,49 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         showHome()
     }
+private fun printToPrinter(receiptText: String) {
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        != PackageManager.PERMISSION_GRANTED
+    ) {
+        requestPermissions(
+            arrayOf(Manifest.permission.BLUETOOTH_CONNECT),
+            101
+        )
+        Toast.makeText(this, "Allow Bluetooth permission", Toast.LENGTH_LONG).show()
+        return
+    }
 
+    Thread {
+        try {
+            val adapter = BluetoothAdapter.getDefaultAdapter()
+            val device = adapter.getRemoteDevice(printerMac)
+            val socket = device.createRfcommSocketToServiceRecord(printerUUID)
+
+            socket.connect()
+
+            val output = socket.outputStream
+            output.write(receiptText.toByteArray(Charsets.UTF_8))
+            output.write(byteArrayOf(10, 10, 10))
+            output.flush()
+
+            output.close()
+            socket.close()
+
+            runOnUiThread {
+                Toast.makeText(this, "Receipt Printed!", Toast.LENGTH_LONG).show()
+            }
+        } catch (e: Exception) {
+            runOnUiThread {
+                Toast.makeText(
+                    this,
+                    "Printer Error: ${e.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+        }
+    }.start()
+}
     private fun findCustomer(
         mobile: String,
         callback: (DocumentSnapshot?) -> Unit
@@ -474,7 +526,14 @@ ${billItems.joinToString("\n") { item ->
     receipt.textSize = 18f
     receipt.setTextColor(Color.BLACK)
     layout.addView(receipt)
+val printButton = Button(this)
+printButton.text = "PRINT RECEIPT"
 
+printButton.setOnClickListener {
+    printToPrinter(receipt.text.toString())
+}
+
+layout.addView(printButton)
     val back = Button(this)
     back.text = "BACK TO HOME"
     back.setOnClickListener {
