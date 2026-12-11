@@ -200,13 +200,93 @@ private fun showHome() {
     addTile("⚙️  ADMIN PANEL", Color.BLACK) {
         Toast.makeText(this, "Admin Panel Coming Soon", Toast.LENGTH_SHORT).show()
     }
-
+addTile("🖨️  PRINTER SETTINGS", Color.DKGRAY) {
+    showPrinterSettings()
+}
     val footer = TextView(this)
     footer.text = "\nBURGENIX™ | Thank You!"
     footer.textSize = 14f
     footer.gravity = Gravity.CENTER
     footer.setTextColor(Color.DKGRAY)
     layout.addView(footer)
+
+    setContentView(scroll)
+}
+
+private fun showPrinterSettings() {
+    val scroll = ScrollView(this)
+    val layout = LinearLayout(this)
+    layout.orientation = LinearLayout.VERTICAL
+    layout.setPadding(24, 30, 24, 30)
+    layout.setBackgroundColor(Color.WHITE)
+    scroll.addView(layout)
+
+    val title = TextView(this)
+    title.text = "🖨️ PRINTER SETTINGS"
+    title.textSize = 25f
+    title.gravity = Gravity.CENTER
+    title.setTextColor(Color.RED)
+    title.setPadding(0, 10, 0, 25)
+    layout.addView(title)
+
+    val info = TextView(this)
+    info.textSize = 17f
+    info.setTextColor(Color.BLACK)
+
+    val adapter = BluetoothAdapter.getDefaultAdapter()
+
+    if (adapter == null) {
+        info.text = "Bluetooth is not available on this phone."
+    } else if (
+        Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+        checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
+        != PackageManager.PERMISSION_GRANTED
+    ) {
+        info.text = "Bluetooth permission required. Allow permission and reopen Printer Settings."
+        requestPermissions(
+            arrayOf(Manifest.permission.BLUETOOTH_CONNECT),
+            101
+        )
+    } else {
+        val device = adapter.getRemoteDevice(printerMac)
+        info.text = "Bluetooth: " +
+            if (adapter.isEnabled) "ON" else "OFF"
+
+        info.append("\n\nPrinter: ${device.name ?: "PSF588"}")
+        info.append("\nMAC: $printerMac")
+        info.append("\nPaper Width: 58mm")
+        info.append(
+            "\nStatus: " +
+                if (adapter.isEnabled) "Paired" else "Bluetooth OFF"
+        )
+    }
+
+    info.setPadding(0, 10, 0, 25)
+    layout.addView(info)
+
+    val testButton = Button(this)
+    testButton.text = "🧾 TEST PRINT"
+    testButton.isAllCaps = false
+    testButton.setOnClickListener {
+        printToPrinter(
+            "BURGENIX BURGER\n" +
+            "Real taste, every time.\n" +
+            "--------------------------\n" +
+            "PRINTER TEST\n" +
+            "Paper Width: 58mm\n" +
+            "Printer: PSF588\n" +
+            "--------------------------\n\n\n"
+        )
+    }
+    layout.addView(testButton)
+
+    val backButton = Button(this)
+    backButton.text = "BACK TO DASHBOARD"
+    backButton.isAllCaps = false
+    backButton.setOnClickListener {
+        showHome()
+    }
+    layout.addView(backButton)
 
     setContentView(scroll)
 }
