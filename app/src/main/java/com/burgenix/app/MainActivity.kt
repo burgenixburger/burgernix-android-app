@@ -107,11 +107,17 @@ private fun showHome() {
         )
         button.setOnClickListener { action() }
 
+        
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            65
+            (56 * resources.displayMetrics.density).toInt()
         )
-        params.setMargins(0, 8, 0, 8)
+        params.setMargins(
+            0,
+            (6 * resources.displayMetrics.density).toInt(),
+            0,
+            (6 * resources.displayMetrics.density).toInt()
+        )
         layout.addView(button, params)
     }
 
