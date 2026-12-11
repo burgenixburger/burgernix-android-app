@@ -20,7 +20,7 @@ import android.os.Build
 import java.io.OutputStream
 import java.util.UUID
 class MainActivity : Activity() {
-private val printerMac = "C8:47:8C:4E:63:3F"
+private var printerMac = "C8:47:8C:4E:63:3F"
 private val printerUUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     
     private val db by lazy {
@@ -592,32 +592,33 @@ private fun showReceipt(
     val receipt = TextView(this)
 
     
+
 receipt.text = """
-    BURGENIX BURGER
-    Real taste, every time.
+        BURGENIX BURGER
+       Real taste, every time.
 
     Opposite Munna Lal Power House
-    Gwalior Road, Jhansi
-    Mobile: 9194147569
+       Gwalior Road, Jhansi
+          Mobile: 9194147569
 
-    ------------------------------
-              RECEIPT
-    Date: $dateTime
-    Bill No: $billNumber
-    Customer: $customerName
-    Mobile: ${mobile.ifBlank { "-" }}
+--------------------------------
+             RECEIPT
+Date: $dateTime
+Bill No: $billNumber
+Customer: $customerName
+Mobile: ${mobile.ifBlank { "-" }}
 
-    ITEMS:
-    $itemLines
+ITEMS:
+$itemLines
 
-    ------------------------------
-    TOTAL: Rs. $total
-    Payment: $paymentMethod
-    Points Earned: $earnedPoints
-    ------------------------------
+--------------------------------
+TOTAL: Rs. $total
+Payment: $paymentMethod
+Points Earned: $earnedPoints
+--------------------------------
 
-    Thank You!
-    Visit Again!
+Thank You!
+Visit Again!
 """.trimIndent()
 
 receipt.textSize = 10f
@@ -626,8 +627,7 @@ receipt.textSize = 10f
     layout.addView(receipt)
 
     val printButton = Button(this)
-    printButton.text = "PRINT RECEIPT"
-
+    printButton.text = "PRINT AGAIN"
     printButton.setOnClickListener {
         printToPrinter(receipt.text.toString())
     }
@@ -644,7 +644,7 @@ receipt.textSize = 10f
     layout.addView(back)
 
     scroll.addView(layout)
-    setContentView(scroll)
+    printToPrinter(receipt.text.toString())
 }
 
     private fun showRewards() {
