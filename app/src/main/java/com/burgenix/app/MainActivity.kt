@@ -452,6 +452,9 @@ filtered.chunked(columns).forEach { group ->
             qtyText.textSize = 13f
             qtyText.setTextColor(Color.BLACK)
             qtyText.gravity = Gravity.CENTER
+            val plus = Button(this)
+plus.text = "+"
+plus.textSize = 12f
 fun updateQty(change: Int) {
     qty = (qty + change).coerceAtLeast(0)
     quantities[item.first] = qty
