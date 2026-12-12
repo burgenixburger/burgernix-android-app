@@ -360,13 +360,14 @@ private fun showBilling() {
     val totalText = TextView(this)
     totalText.textSize = 24f
     totalText.setTextColor(Color.RED)
-
+val generateBill = Button(this)
+generateBill.text = "NEXT (₹0)"
     fun refreshTotal() {
         var total = 0
         products.forEach { item ->
             total += item.second * (quantities[item.first] ?: 0)
         }
-        totalText.text = "TOTAL: ₹$total"
+        generateBill.text = "NEXT (₹$total)"
     }
 
     
@@ -445,8 +446,10 @@ filtered.chunked(columns).forEach { group ->
 
             val minus = Button(this)
             minus.text = "-"
-            minus.textSize = 12f
-
+minus.setTextSize(12f)
+minus.minWidth = 0
+minus.minimumWidth = 0
+minus.layoutParams = LinearLayout.LayoutParams(40, 40)
             val qtyText = TextView(this)
             qtyText.text = qty.toString()
             qtyText.textSize = 13f
@@ -455,6 +458,10 @@ filtered.chunked(columns).forEach { group ->
             val plus = Button(this)
 plus.text = "+"
 plus.textSize = 12f
+plus.minWidth = 0
+plus.minimumWidth = 0
+plus.layoutParams = LinearLayout.LayoutParams(40, 40)
+
 fun updateQty(change: Int) {
     qty = (qty + change).coerceAtLeast(0)
     quantities[item.first] = qty
@@ -548,10 +555,7 @@ contentRow.addView(
 
 renderProducts("All")
 layout.addView(contentRow)
-
-    layout.addView(totalText)
-    refreshTotal()
-
+refreshTotal()
 val customerNameInput = EditText(this)
 customerNameInput.hint = "Customer Name"
 layout.addView(customerNameInput)
@@ -582,9 +586,6 @@ paymentGroup.addView(upiOption)
 
 cashOption.isChecked = true
 layout.addView(paymentGroup)
-
-val generateBill = Button(this)
-generateBill.text = "GENERATE BILL"
 
 generateBill.setOnClickListener {
     
