@@ -446,6 +446,10 @@ filtered.chunked(columns).forEach { group ->
 
             val minus = Button(this)
             minus.text = "-"
+            minus.setTextColor(Color.RED)
+minus.setBackgroundTintList(
+    android.content.res.ColorStateList.valueOf(Color.WHITE)
+)
 minus.setTextSize(12f)
 minus.minWidth = 0
 minus.minimumWidth = 0
@@ -458,6 +462,10 @@ minus.layoutParams = LinearLayout.LayoutParams(40, 40)
             val plus = Button(this)
 plus.text = "+"
 plus.textSize = 12f
+            plus.setTextColor(Color.RED)
+plus.setBackgroundTintList(
+    android.content.res.ColorStateList.valueOf(Color.WHITE)
+)
 plus.minWidth = 0
 plus.minimumWidth = 0
 plus.layoutParams = LinearLayout.LayoutParams(40, 40)
@@ -507,29 +515,29 @@ plus.setOnClickListener {
     }
 }
 
+
 fun addCategory(label: String, filter: String) {
     val button = Button(this)
     button.text = label
-    button.textSize = 11f
+    button.textSize = 13f
     button.isAllCaps = false
     button.setTextColor(Color.BLACK)
-    button.textSize = 13f
-button.gravity = Gravity.CENTER
-button.setBackgroundTintList(
-    android.content.res.ColorStateList.valueOf(Color.LTGRAY)
-)
+    button.gravity = Gravity.CENTER
+    button.setBackgroundColor(Color.LTGRAY)
+    button.setPadding(4, 4, 4, 4)
+
     button.setOnClickListener {
         renderProducts(filter)
     }
 
-    categoryColumn.addView(
-        button,
-        LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            58
-        )
+    val params = LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        (55 * resources.displayMetrics.density).toInt()
     )
+    params.setMargins(3, 4, 3, 4)
+    categoryColumn.addView(button, params)
 }
+
 
 addCategory("All Items", "All")
 addCategory("🍔 Burgers", "Burgers")
@@ -539,7 +547,7 @@ addCategory("📦 Other", "Other")
 contentRow.addView(
     categoryColumn,
     LinearLayout.LayoutParams(
-        (120 * resources.displayMetrics.density).toInt(),
+        (140 * resources.displayMetrics.density).toInt(),
         LinearLayout.LayoutParams.WRAP_CONTENT
     )
 )
