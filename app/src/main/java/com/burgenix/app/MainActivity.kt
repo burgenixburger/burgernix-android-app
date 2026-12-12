@@ -317,12 +317,26 @@ private fun showPrinterSettings() {
 }
 
 private fun showBilling() {
-    val scroll = ScrollView(this)
-    val layout = LinearLayout(this)
-    layout.orientation = LinearLayout.VERTICAL
-    layout.setPadding(20, 20, 20, 20)
-    layout.setBackgroundColor(Color.WHITE)
-    scroll.addView(layout)
+    val root = LinearLayout(this)
+root.orientation = LinearLayout.VERTICAL
+root.setBackgroundColor(Color.WHITE)
+
+val scroll = ScrollView(this)
+val layout = LinearLayout(this)
+layout.orientation = LinearLayout.VERTICAL
+layout.setPadding(20, 20, 20, 20)
+layout.setBackgroundColor(Color.WHITE)
+
+scroll.addView(layout)
+
+root.addView(
+    scroll,
+    LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        0,
+        1f
+    )
+)
 
     val title = TextView(this)
     title.text = "BURGENIX™ BILLING"
@@ -457,7 +471,7 @@ minus.backgroundTintList =
     android.content.res.ColorStateList.valueOf(Color.WHITE)
 minus.minWidth = 0
 minus.minimumWidth = 0
-minus.layoutParams = LinearLayout.LayoutParams(52, 52)
+minus.layoutParams = LinearLayout.LayoutParams(104, 104)
             val qtyText = TextView(this)
             qtyText.text = qty.toString()
             qtyText.textSize = 13f
@@ -471,7 +485,7 @@ plus.backgroundTintList =
     android.content.res.ColorStateList.valueOf(Color.WHITE)
 plus.minWidth = 0
 plus.minimumWidth = 0
-plus.layoutParams = LinearLayout.LayoutParams(52, 52)
+plus.layoutParams = LinearLayout.LayoutParams(104, 104)
 
 fun updateQty(change: Int) {
     qty = (qty + change).coerceAtLeast(0)
@@ -567,20 +581,24 @@ contentRow.addView(
 renderProducts("All")
 layout.addView(contentRow)
 refreshTotal()
+val bottomPanel = LinearLayout(this)
+bottomPanel.orientation = LinearLayout.VERTICAL
+bottomPanel.setPadding(12, 8, 12, 8)
+bottomPanel.setBackgroundColor(Color.WHITE)
 val customerNameInput = EditText(this)
 customerNameInput.hint = "Customer Name"
-layout.addView(customerNameInput)
+bottomPanel.addView(customerNameInput)
 
 val customerMobileInput = EditText(this)
 customerMobileInput.hint = "Customer Mobile Number"
 customerMobileInput.inputType = InputType.TYPE_CLASS_PHONE
-layout.addView(customerMobileInput)
+bottomPanel.addView(customerMobileInput)
 
 val paymentTitle = TextView(this)
 paymentTitle.text = "Select Payment Method"
 paymentTitle.textSize = 18f
 paymentTitle.setTextColor(Color.BLACK)
-layout.addView(paymentTitle)
+bottomPanel.addView(paymentTitle)
 
 val paymentGroup = RadioGroup(this)
 paymentGroup.orientation = RadioGroup.HORIZONTAL
@@ -596,8 +614,8 @@ upiOption.id = 1002
 paymentGroup.addView(upiOption)
 
 cashOption.isChecked = true
-layout.addView(paymentGroup)
-
+bottomPanel.addView(paymentGroup)
+root.addView(bottomPanel)
 generateBill.setOnClickListener {
     
 val customerNameInputText =
@@ -766,7 +784,13 @@ addBottomButton(detailsButton, 1f)
 addBottomButton(kotButton, 1f)
 addBottomButton(generateBill, 2f)
 
-layout.addView(bottomButtonRow)
+root.addView(
+    bottomButtonRow,
+    LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        LinearLayout.LayoutParams.WRAP_CONTENT
+    )
+)
 
 
     val back = Button(this)
@@ -774,9 +798,9 @@ layout.addView(bottomButtonRow)
     back.setOnClickListener {
         showHome()
     }
-    layout.addView(back)
+    root.addView(back)
 
-    setContentView(scroll)
+    setContentView(root)
 }
 
 private fun showReceipt(
