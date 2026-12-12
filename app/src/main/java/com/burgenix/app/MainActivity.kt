@@ -65,7 +65,7 @@ if (itemsStart >= 0 && itemsEnd > itemsStart) {
             .toByteArray(Charsets.UTF_8)
     )
 
-    output.write(byteArrayOf(27, 77, 1))
+    output.write(byteArrayOf(27, 77, 0))
 
     output.write(
         receiptText.substring(itemsStart, itemsEnd)
@@ -452,29 +452,32 @@ filtered.chunked(columns).forEach { group ->
             qtyText.textSize = 13f
             qtyText.setTextColor(Color.BLACK)
             qtyText.gravity = Gravity.CENTER
-icon.setOnClickListener {
-    qty++
+fun updateQty(change: Int) {
+    qty = (qty + change).coerceAtLeast(0)
     quantities[item.first] = qty
     qtyText.text = qty.toString()
     refreshTotal()
 }
-            val plus = Button(this)
-            plus.text = "+"
-            plus.textSize = 12f
 
-            minus.setOnClickListener {
-                if (qty > 0) qty--
-                quantities[item.first] = qty
-                qtyText.text = qty.toString()
-                refreshTotal()
-            }
+icon.setOnClickListener {
+    updateQty(1)
+}
 
-            plus.setOnClickListener {
-                qty++
-                quantities[item.first] = qty
-                qtyText.text = qty.toString()
-                refreshTotal()
-            }
+name.setOnClickListener {
+    updateQty(1)
+}
+
+price.setOnClickListener {
+    updateQty(1)
+}
+
+minus.setOnClickListener {
+    updateQty(-1)
+}
+
+plus.setOnClickListener {
+    updateQty(1)
+}
 
             qtyRow.addView(minus)
             qtyRow.addView(qtyText)
@@ -500,6 +503,11 @@ fun addCategory(label: String, filter: String) {
     button.textSize = 11f
     button.isAllCaps = false
     button.setTextColor(Color.BLACK)
+    button.textSize = 13f
+button.gravity = Gravity.CENTER
+button.setBackgroundTintList(
+    android.content.res.ColorStateList.valueOf(Color.LTGRAY)
+)
     button.setOnClickListener {
         renderProducts(filter)
     }
@@ -521,7 +529,7 @@ addCategory("📦 Other", "Other")
 contentRow.addView(
     categoryColumn,
     LinearLayout.LayoutParams(
-        (92 * resources.displayMetrics.density).toInt(),
+        (120 * resources.displayMetrics.density).toInt(),
         LinearLayout.LayoutParams.WRAP_CONTENT
     )
 )
@@ -568,10 +576,7 @@ val upiOption = RadioButton(this)
 upiOption.text = "UPI"
 upiOption.id = 1002
 paymentGroup.addView(upiOption)
-val bankOption = RadioButton(this)
-bankOption.text = "Bank"
-bankOption.id = 1003
-paymentGroup.addView(bankOption)
+
 cashOption.isChecked = true
 layout.addView(paymentGroup)
 
@@ -618,7 +623,6 @@ val mobile = customerMobileInput.text.toString().trim()
 
     val paymentMethod = when (paymentGroup.checkedRadioButtonId) {
     1002 -> "UPI"
-    1003 -> "Bank"
     else -> "Cash"
     }
 
