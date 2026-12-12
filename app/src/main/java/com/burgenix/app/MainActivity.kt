@@ -89,6 +89,7 @@ if (itemsStart >= 0 && itemsEnd > itemsStart) {
 
             runOnUiThread {
                 Toast.makeText(this, "Receipt Printed!", Toast.LENGTH_LONG).show()
+                showBilling()
             }
         } catch (e: Exception) {
             runOnUiThread {
@@ -450,10 +451,13 @@ filtered.chunked(columns).forEach { group ->
 minus.setBackgroundTintList(
     android.content.res.ColorStateList.valueOf(Color.WHITE)
 )
-minus.setTextSize(12f)
+minus.setTextSize(20f)
+minus.setTextColor(Color.RED)
+minus.backgroundTintList =
+    android.content.res.ColorStateList.valueOf(Color.WHITE)
 minus.minWidth = 0
 minus.minimumWidth = 0
-minus.layoutParams = LinearLayout.LayoutParams(40, 40)
+minus.layoutParams = LinearLayout.LayoutParams(52, 52)
             val qtyText = TextView(this)
             qtyText.text = qty.toString()
             qtyText.textSize = 13f
@@ -461,14 +465,13 @@ minus.layoutParams = LinearLayout.LayoutParams(40, 40)
             qtyText.gravity = Gravity.CENTER
             val plus = Button(this)
 plus.text = "+"
-plus.textSize = 12f
-            plus.setTextColor(Color.RED)
-plus.setBackgroundTintList(
+plus.textSize = 20f
+plus.setTextColor(Color.RED)
+plus.backgroundTintList =
     android.content.res.ColorStateList.valueOf(Color.WHITE)
-)
 plus.minWidth = 0
 plus.minimumWidth = 0
-plus.layoutParams = LinearLayout.LayoutParams(40, 40)
+plus.layoutParams = LinearLayout.LayoutParams(52, 52)
 
 fun updateQty(change: Int) {
     qty = (qty + change).coerceAtLeast(0)
@@ -710,7 +713,61 @@ if (mobile.isEmpty()) {
 }
 }
 
-layout.addView(generateBill) 
+
+val bottomButtonRow = LinearLayout(this)
+bottomButtonRow.orientation = LinearLayout.HORIZONTAL
+bottomButtonRow.gravity = Gravity.CENTER
+bottomButtonRow.setPadding(0, 12, 0, 12)
+
+val detailsButton = Button(this)
+detailsButton.text = "DETAILS"
+detailsButton.textSize = 12f
+detailsButton.isAllCaps = false
+detailsButton.setTextColor(Color.BLACK)
+detailsButton.setBackgroundTintList(
+    android.content.res.ColorStateList.valueOf(Color.LTGRAY)
+)
+
+val kotButton = Button(this)
+kotButton.text = "KOT"
+kotButton.textSize = 12f
+kotButton.isAllCaps = false
+kotButton.setTextColor(Color.BLACK)
+kotButton.setBackgroundTintList(
+    android.content.res.ColorStateList.valueOf(Color.LTGRAY)
+)
+
+generateBill.textSize = 14f
+generateBill.isAllCaps = false
+generateBill.setTextColor(Color.WHITE)
+generateBill.setBackgroundTintList(
+    android.content.res.ColorStateList.valueOf(Color.rgb(82, 55, 190))
+)
+
+detailsButton.setOnClickListener {
+    Toast.makeText(this, "Details Coming Soon", Toast.LENGTH_SHORT).show()
+}
+
+kotButton.setOnClickListener {
+    Toast.makeText(this, "Kitchen Order Token Coming Soon", Toast.LENGTH_SHORT).show()
+}
+
+fun addBottomButton(button: Button, weight: Float) {
+    val params = LinearLayout.LayoutParams(
+        0,
+        (55 * resources.displayMetrics.density).toInt(),
+        weight
+    )
+    params.setMargins(3, 0, 3, 0)
+    bottomButtonRow.addView(button, params)
+}
+
+addBottomButton(detailsButton, 1f)
+addBottomButton(kotButton, 1f)
+addBottomButton(generateBill, 2f)
+
+layout.addView(bottomButtonRow)
+
 
     val back = Button(this)
     back.text = "BACK TO HOME"
