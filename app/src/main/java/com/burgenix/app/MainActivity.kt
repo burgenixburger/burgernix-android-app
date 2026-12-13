@@ -222,8 +222,8 @@ private fun showHome() {
         Toast.makeText(this, "Payment History Coming Soon", Toast.LENGTH_SHORT).show()
     }
 
-    addTile("⚙️  ADMIN PANEL", Color.BLACK) {
-        Toast.makeText(this, "Admin Panel Coming Soon", Toast.LENGTH_SHORT).show()
+    addTile("⚙️ ADMIN PANEL", Color.BLACK) {
+    showAdminPanel()
     }
 addTile("🖨️  PRINTER SETTINGS", Color.DKGRAY) {
     showPrinterSettings()
@@ -315,6 +315,186 @@ private fun showPrinterSettings() {
 
     setContentView(scroll)
 }
+private fun showAdminPanel() {
+    val scroll = ScrollView(this)
+    val layout = LinearLayout(this)
+    layout.orientation = LinearLayout.VERTICAL
+    layout.setPadding(24, 30, 24, 30)
+    layout.setBackgroundColor(Color.WHITE)
+    scroll.addView(layout)
+
+    val title = TextView(this)
+    title.text = "⚙️ ADMIN PANEL"
+    title.textSize = 26f
+    title.gravity = Gravity.CENTER
+    title.setTextColor(Color.RED)
+    layout.addView(title)
+
+    val itemButton = Button(this)
+    itemButton.text = "ADD / EDIT ITEM"
+    itemButton.setOnClickListener {
+        showManageItems()
+    }
+    layout.addView(itemButton)
+
+    val backButton = Button(this)
+    backButton.text = "BACK TO DASHBOARD"
+    backButton.setOnClickListener {
+        showHome()
+    }
+    layout.addView(backButton)
+
+    setContentView(scroll)
+}
+
+private fun showManageItems() {
+    val scroll = ScrollView(this)
+    val layout = LinearLayout(this)
+    layout.orientation = LinearLayout.VERTICAL
+    layout.setPadding(20, 24, 20, 24)
+    layout.setBackgroundColor(Color.WHITE)
+    scroll.addView(layout)
+
+    val title = TextView(this)
+    title.text = "ADD / EDIT ITEM"
+    title.textSize = 25f
+    title.gravity = Gravity.CENTER
+    title.setTextColor(Color.RED)
+    layout.addView(title)
+
+    val nameInput = EditText(this)
+    nameInput.hint = "Item Name"
+    layout.addView(nameInput)
+
+    val priceInput = EditText(this)
+    priceInput.hint = "Price (Rs.)"
+    priceInput.inputType =
+        android.text.InputType.TYPE_CLASS_NUMBER or
+        android.text.InputType.TYPE_NUMBER_FLAG_DECIMAL
+    layout.addView(priceInput)
+
+    val categories = listOf("Burgers", "Sandwich", "Drinks", "Other")
+    val categorySpinner = Spinner(this)
+
+    val spinnerAdapter = ArrayAdapter(
+        this,
+        android.R.layout.simple_spinner_dropdown_item,
+        categories
+    )
+    categorySpinner.adapter = spinnerAdapter
+    layout.addView(categorySpinner)
+
+    val saveButton = Button(this)
+    saveButton.text = "SAVE ITEM"
+    layout.addView(saveButton)
+
+    val listTitle = TextView(this)
+    listTitle.text = "EXISTING ITEMS - EDIT"
+    listTitle.textSize = 20f
+    listTitle.setTextColor(Color.RED)
+    listTitle.setPadding(0, 25, 0, 10)
+    layout.addView(listTitle)
+
+    val itemList = LinearLayout(this)
+    itemList.orientation = LinearLayout.VERTICAL
+    layout.addView(itemList)
+var selectedItemId: String? = null
+    fun loadItems() {
+        itemList.removeAllViews()
+
+        db.collection("menu_items")
+            .get()
+            .addOnSuccessListener { result ->
+                for (doc in result.documents) {
+                    val itemButton = Button(this)
+                    itemButton.text =
+                        "${doc.getString("name")} - Rs. ${doc.get("price")}"
+
+                    itemButton.setOnClickListener {
+                        selectedItemId = doc.id
+                        nameInput.setText(doc.getString("name") ?: "")
+                        priceInput.setText(
+                            doc.get("price")?.toString() ?: ""
+                        )
+
+                        val category =
+                            doc.getString("category") ?: "Other"
+
+                        val position = categories.indexOf(category)
+                        categorySpinner.setSelection(
+                            if (position >= 0) position else 3
+                        )
+                    }
+
+                    itemList.addView(itemButton)
+                }
+            }
+            .addOnFailureListener {
+                Toast.makeText(
+                    this,
+                    "Items load nahi hue: ${it.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+    }
+
+    saveButton.setOnClickListener {
+        val itemName = nameInput.text.toString().trim()
+        val price = priceInput.text.toString().toDoubleOrNull()
+        val category = categorySpinner.selectedItem.toString()
+
+        if (itemName.isEmpty() || price == null || price < 0) {
+            Toast.makeText(
+                this,
+                "Item Name aur sahi Price bhariye",
+                Toast.LENGTH_SHORT
+            ).show()
+            return@setOnClickListener
+        }
+val itemId = selectedItemId ?: itemName.lowercase()
+    .replace(Regex("[^a-z0-9]+"), "_")
+    .trim('_')
+
+        val itemData = hashMapOf(
+            "name" to itemName,
+            "price" to price,
+            "category" to category
+        )
+
+        db.collection("menu_items")
+            .document(itemId)
+            .set(itemData)
+            .addOnSuccessListener {
+                Toast.makeText(
+                    this,
+                    "Item Firebase mein Save ho gaya",
+                    Toast.LENGTH_SHORT
+                ).show()
+selectedItemId = null
+                nameInput.text.clear()
+                priceInput.text.clear()
+                categorySpinner.setSelection(0)
+                loadItems()
+            }
+            .addOnFailureListener {
+                Toast.makeText(
+                    this,
+                    "Save Error: ${it.message}",
+                    Toast.LENGTH_LONG
+                ).show()
+            }
+    }
+
+    val backButton = Button(this)
+    backButton.text = "BACK TO ADMIN PANEL"
+    backButton.setOnClickListener {
+        showAdminPanel()
+    }
+    layout.addView(backButton)
+
+    setContentView(scroll)
+    loadItems()
+}
 
 private fun showBilling() {
     val root = LinearLayout(this)
@@ -345,7 +525,7 @@ root.addView(
     title.setTextColor(Color.RED)
     layout.addView(title)
 
-    val products = listOf(
+    val products = mutableListOf(
         "Aloo Tikki Burger" to 50,
         "Aloo Tikki Cheese Burger" to 70,
         "Paneer Tikki Burger" to 70,
@@ -400,13 +580,19 @@ fun categoryFor(name: String): String {
     val n = name.lowercase()
     return when {
         n.contains("burger") -> "Burgers"
-        n.contains("sandwich") -> "Sandwich"
+
+        n.contains("sandwich") ||
+        n.contains("triple layer") ||
+        n.contains("double cheese") -> "Sandwich"
+
+        n.contains("coca") ||
         n.contains("coke") ||
         n.contains("pepsi") ||
         n.contains("fanta") ||
         n.contains("sprite") ||
         n.contains("limca") ||
         n.contains("thums up") -> "Drinks"
+
         else -> "Other"
     }
 }
@@ -465,7 +651,8 @@ filtered.chunked(columns).forEach { group ->
 minus.setBackgroundTintList(
     android.content.res.ColorStateList.valueOf(Color.WHITE)
 )
-minus.setTextSize(20f)
+minus.setTextSize(28f)
+minus.setTypeface(null, android.graphics.Typeface.BOLD)
 minus.setTextColor(Color.RED)
 minus.backgroundTintList =
     android.content.res.ColorStateList.valueOf(Color.WHITE)
@@ -479,7 +666,8 @@ minus.layoutParams = LinearLayout.LayoutParams(104, 104)
             qtyText.gravity = Gravity.CENTER
             val plus = Button(this)
 plus.text = "+"
-plus.textSize = 20f
+plus.textSize = 28f
+plus.setTypeface(null, android.graphics.Typeface.BOLD)
 plus.setTextColor(Color.RED)
 plus.backgroundTintList =
     android.content.res.ColorStateList.valueOf(Color.WHITE)
@@ -532,6 +720,86 @@ plus.setOnClickListener {
     }
 }
 
+fun loadMenuItemsFromFirebase() {
+    db.collection("menu_items")
+        .get()
+        .addOnSuccessListener { result ->
+
+            if (result.isEmpty) {
+                val batch = db.batch()
+
+                products.forEach { (name, price) ->
+                    val itemId = name.lowercase()
+                        .replace(Regex("[^a-z0-9]+"), "_")
+                        .trim('_')
+
+                    val category = when {
+                        name.lowercase().contains("burger") -> "Burgers"
+                        name.lowercase().contains("sandwich") ||
+                        name.lowercase().contains("triple layer") ||
+                        name.lowercase().contains("double cheese") -> "Sandwich"
+                        name.lowercase().contains("coca") ||
+                        name.lowercase().contains("coke") ||
+                        name.lowercase().contains("pepsi") ||
+                        name.lowercase().contains("fanta") ||
+                        name.lowercase().contains("sprite") ||
+                        name.lowercase().contains("limca") ||
+                        name.lowercase().contains("thums up") -> "Drinks"
+                        else -> "Other"
+                    }
+
+                    val data = hashMapOf(
+                        "name" to name,
+                        "price" to price,
+                        "category" to category
+                    )
+
+                    batch.set(
+                        db.collection("menu_items").document(itemId),
+                        data
+                    )
+                }
+
+                batch.commit()
+                    .addOnSuccessListener {
+                        loadMenuItemsFromFirebase()
+                    }
+                    .addOnFailureListener {
+                        Toast.makeText(
+                            this,
+                            "Menu Save Error: ${it.message}",
+                            Toast.LENGTH_LONG
+                        ).show()
+                    }
+
+            } else {
+                for (doc in result.documents) {
+                    val name = doc.getString("name") ?: continue
+                    val price = (doc.get("price") as? Number)?.toInt() ?: 0
+
+                    val index = products.indexOfFirst {
+                        it.first == name
+                    }
+
+                    if (index >= 0) {
+                        products[index] = name to price
+                    } else {
+                        products.add(name to price)
+                    }
+                }
+
+                renderProducts("All")
+                refreshTotal()
+            }
+        }
+        .addOnFailureListener {
+            Toast.makeText(
+                this,
+                "Firebase Items Load Error: ${it.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+}
 
 fun addCategory(label: String, filter: String) {
     val button = Button(this)
@@ -578,7 +846,7 @@ contentRow.addView(
     )
 )
 
-renderProducts("All")
+loadMenuItemsFromFirebase()
 layout.addView(contentRow)
 refreshTotal()
 val bottomPanel = LinearLayout(this)
