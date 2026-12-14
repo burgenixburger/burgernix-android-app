@@ -412,6 +412,7 @@ var selectedItemId: String? = null
 
                     itemButton.setOnClickListener {
                         selectedItemId = doc.id
+                        saveButton.text = "UPDATE ITEM"
                         nameInput.setText(doc.getString("name") ?: "")
                         priceInput.setText(
                             doc.get("price")?.toString() ?: ""
@@ -471,6 +472,7 @@ val itemId = selectedItemId ?: itemName.lowercase()
                     Toast.LENGTH_SHORT
                 ).show()
 selectedItemId = null
+                saveButton.text = "SAVE ITEM"
                 nameInput.text.clear()
                 priceInput.text.clear()
                 categorySpinner.setSelection(0)
@@ -495,7 +497,30 @@ selectedItemId = null
     setContentView(scroll)
     loadItems()
 }
+private fun getNextTokenNumber(): String {
+    val prefs = getSharedPreferences("burgenix_tokens", MODE_PRIVATE)
 
+    val today = java.text.SimpleDateFormat(
+        "yyyyMMdd",
+        java.util.Locale.getDefault()
+    ).format(java.util.Date())
+
+    val savedDate = prefs.getString("token_date", "")
+    var count = if (savedDate == today) {
+        prefs.getInt("token_count", 0)
+    } else {
+        0
+    }
+
+    count++
+
+    prefs.edit()
+        .putString("token_date", today)
+        .putInt("token_count", count)
+        .apply()
+
+    return String.format(java.util.Locale.getDefault(), "#%03d", count)
+}
 private fun showBilling() {
     val root = LinearLayout(this)
 root.orientation = LinearLayout.VERTICAL
@@ -604,7 +629,8 @@ fun renderProducts(filter: String) {
     val filtered = products.filter {
         filter == "All" || categoryFor(it.first) == filter
     }
-val columns = if (resources.configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE) 4 else 2
+
+val columns = 3
 filtered.chunked(columns).forEach { group ->
         val productRow = LinearLayout(this)
         productRow.orientation = LinearLayout.HORIZONTAL
@@ -644,33 +670,31 @@ filtered.chunked(columns).forEach { group ->
             qtyRow.gravity = Gravity.CENTER
 
             var qty = quantities[item.first] ?: 0
-
-            val minus = Button(this)
-            minus.text = "-"
-            minus.setTextColor(Color.RED)
-minus.setBackgroundTintList(
-    android.content.res.ColorStateList.valueOf(Color.WHITE)
-)
+            
+val minus = Button(this)
+minus.text = "−"
 minus.setTextSize(28f)
 minus.setTypeface(null, android.graphics.Typeface.BOLD)
 minus.setTextColor(Color.RED)
 minus.backgroundTintList =
-    android.content.res.ColorStateList.valueOf(Color.WHITE)
+    android.content.res.ColorStateList.valueOf(Color.YELLOW)
 minus.minWidth = 0
 minus.minimumWidth = 0
 minus.layoutParams = LinearLayout.LayoutParams(104, 104)
-            val qtyText = TextView(this)
-            qtyText.text = qty.toString()
-            qtyText.textSize = 13f
-            qtyText.setTextColor(Color.BLACK)
-            qtyText.gravity = Gravity.CENTER
-            val plus = Button(this)
+
+val qtyText = TextView(this)
+qtyText.text = qty.toString()
+qtyText.textSize = 13f
+qtyText.setTextColor(Color.BLACK)
+qtyText.gravity = Gravity.CENTER
+
+val plus = Button(this)
 plus.text = "+"
 plus.textSize = 28f
 plus.setTypeface(null, android.graphics.Typeface.BOLD)
 plus.setTextColor(Color.RED)
 plus.backgroundTintList =
-    android.content.res.ColorStateList.valueOf(Color.WHITE)
+    android.content.res.ColorStateList.valueOf(Color.YELLOW)
 plus.minWidth = 0
 plus.minimumWidth = 0
 plus.layoutParams = LinearLayout.LayoutParams(104, 104)
@@ -817,7 +841,7 @@ fun addCategory(label: String, filter: String) {
 
     val params = LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
-        (55 * resources.displayMetrics.density).toInt()
+        (30 * resources.displayMetrics.density).toInt()
     )
     params.setMargins(3, 4, 3, 4)
     categoryColumn.addView(button, params)
@@ -929,7 +953,7 @@ val mobile = customerMobileInput.text.toString().trim()
 
     val earnedPoints = (total / 50).toLong()
     val billNumber = "BG${System.currentTimeMillis()}"
-
+val tokenNumber = getNextTokenNumber()
     generateBill.isEnabled = false
 
     
@@ -939,6 +963,7 @@ val saveBill: (DocumentSnapshot?) -> Unit = { customer ->
 
     val billData = hashMapOf<String, Any>(
         "billNumber" to billNumber,
+        "tokenNumber" to tokenNumber,
         "customerName" to customerName,
         "mobile" to mobile,
         "items" to billItems,
