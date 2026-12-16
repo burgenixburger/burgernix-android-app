@@ -736,7 +736,7 @@ plus.setOnClickListener {
     }
 }
 
-private fun loadMenuItemsFromFirebase() {
+fun loadMenuItemsFromFirebase() {
     db.collection("menu_items")
         .get()
         .addOnSuccessListener { result ->
