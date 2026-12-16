@@ -951,13 +951,12 @@ val mobile = customerMobileInput.text.toString().trim()
     else -> "Cash"
     }
 
-    val earnedPoints = (total / 50).toLong()
     val billNumber = "BG${System.currentTimeMillis()}"
 val tokenNumber = getNextTokenNumber()
     generateBill.isEnabled = false
 
     
-val saveBill: (DocumentSnapshot?) -> Unit = { customer ->
+val saveBill: (DocumentSnapshot?) -> Unit = { _ ->
     val batch = db.batch()
     val billRef = db.collection("bills").document(billNumber)
 
@@ -969,43 +968,21 @@ val saveBill: (DocumentSnapshot?) -> Unit = { customer ->
         "items" to billItems,
         "total" to total,
         "paymentMethod" to paymentMethod,
-        "pointsEarned" to earnedPoints,
         "createdAt" to FieldValue.serverTimestamp()
     )
 
     batch.set(billRef, billData)
 
-    if (mobile.isNotEmpty()) {
-        if (customer != null) {
-            if (earnedPoints > 0) {
-                batch.update(
-                    customers.document(customer.id),
-                    pointsField(customer),
-                    FieldValue.increment(earnedPoints)
-                )
-            }
-        } else {
-            val newCustomer = customers.document()
-            val customerData = hashMapOf<String, Any>(
-                "name" to customerName,
-                "mobile" to mobile,
-                "points" to earnedPoints
-            )
-            batch.set(newCustomer, customerData)
-        }
-    }
-
     batch.commit()
         .addOnSuccessListener {
             Toast.makeText(
                 this,
-                "Bill Saved: $billNumber\nPoints Added: ${
-                    if (mobile.isNotEmpty()) earnedPoints else 0
-                }",
+                "Bill Saved Successfully!",
+Toast.LENGTH_LONG
                 Toast.LENGTH_LONG
             ).show()
-            showReceipt(billNumber, customerName, mobile, billItems, total, paymentMethod, earnedPoints)
-            generateBill.isEnabled = true
+            showReceipt(billNumber, customerName, mobile, billItems, total, paymentMethod)
+ generateBill.isEnabled = true
         }
         .addOnFailureListener { error ->
             generateBill.isEnabled = true
@@ -1102,8 +1079,7 @@ private fun showReceipt(
     mobile: String,
     billItems: List<HashMap<String, Any>>,
     total: Any,
-    paymentMethod: String,
-    earnedPoints: Long
+    paymentMethod: String
 ) {
     val scroll = ScrollView(this)
     val layout = LinearLayout(this)
@@ -1130,7 +1106,7 @@ val itemLines = billItems.joinToString("\n") { item ->
 
 
 receipt.text = """
-       BURGENIX BURGER
+       BURGENIX BURGER™
     Real taste, every time.
 
     Opposite Munna Lal Power
@@ -1149,9 +1125,7 @@ $itemLines
 --------------------------------
 TOTAL: Rs. $total
 Payment: $paymentMethod
-Points Earned: $earnedPoints
 --------------------------------
-
           Thank You!
           Visit Again!
 """.trimIndent()
@@ -1184,320 +1158,4 @@ setContentView(scroll)
 printToPrinter(receipt.text.toString())
 }
 
-    private fun showRewards() {
-
-        val scroll = ScrollView(this)
-        val layout = LinearLayout(this)
-        layout.orientation = LinearLayout.VERTICAL
-        layout.setPadding(24, 24, 24, 24)
-        layout.setBackgroundColor(Color.WHITE)
-
-        scroll.addView(layout)
-
-        val title = TextView(this)
-        title.text = "BURGENIX™ REWARDS"
-        title.textSize = 28f
-        title.gravity = Gravity.CENTER
-        title.setTextColor(Color.RED)
-        layout.addView(title)
-
-        val subtitle = TextView(this)
-        subtitle.text = "Earn Points - Enjoy Free Burgers!"
-        subtitle.textSize = 16f
-        subtitle.gravity = Gravity.CENTER
-        layout.addView(subtitle)
-
-        val nameInput = EditText(this)
-        nameInput.hint = "Customer Name"
-        layout.addView(nameInput)
-
-        val mobileInput = EditText(this)
-        mobileInput.hint = "Mobile Number"
-        mobileInput.inputType = InputType.TYPE_CLASS_PHONE
-        layout.addView(mobileInput)
-val amountInput = EditText(this)
-amountInput.hint = "Purchase Amount (₹)"
-amountInput.inputType =
-    InputType.TYPE_CLASS_NUMBER or
-    InputType.TYPE_NUMBER_FLAG_DECIMAL
-layout.addView(amountInput)
-        val balance = TextView(this)
-        balance.text = "Points Balance: 0"
-        balance.textSize = 22f
-        balance.setTextColor(Color.RED)
-        balance.gravity = Gravity.CENTER
-        layout.addView(balance)
-
-        fun refreshBalance() {
-            val mobile = mobileInput.text.toString().trim()
-
-            if (mobile.isEmpty()) return
-
-            findCustomer(mobile) { customer ->
-                balance.text =
-                    "Points Balance: ${customer?.let { getPoints(it) } ?: 0}"
-            }
-        }
-
-        val register = Button(this)
-        register.text = "REGISTER CUSTOMER"
-
-        register.setOnClickListener {
-            val name = nameInput.text.toString().trim()
-            val mobile = mobileInput.text.toString().trim()
-
-            if (name.isEmpty() || mobile.length < 10) {
-                Toast.makeText(
-                    this,
-                    "Enter valid name and mobile number",
-                    Toast.LENGTH_SHORT
-                ).show()
-                return@setOnClickListener
-            }
-
-            findCustomer(mobile) { existing ->
-                if (existing != null) {
-                    Toast.makeText(
-                        this,
-                        "Customer already registered",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                    refreshBalance()
-                } else {
-                    val data = hashMapOf(
-                        "name" to name,
-                        "mobile" to mobile,
-                        "points" to 0L
-                    )
-
-                    customers.add(data)
-                        .addOnSuccessListener {
-                            balance.text = "Points Balance: 0"
-
-                            Toast.makeText(
-                                this,
-                                "Customer Registered Successfully",
-                                Toast.LENGTH_SHORT
-                            ).show()
-                        }
-                        .addOnFailureListener { error ->
-                            Toast.makeText(
-                                this,
-                                "Registration Failed: ${error.message}",
-                                Toast.LENGTH_LONG
-                            ).show()
-                        }
-                }
-            }
-        }
-
-        layout.addView(register)
-
-        val check = Button(this)
-        check.text = "CHECK CUSTOMER POINTS"
-
-        check.setOnClickListener {
-            val mobile = mobileInput.text.toString().trim()
-
-            if (mobile.isEmpty()) {
-                Toast.makeText(
-                    this,
-                    "Enter mobile number",
-                    Toast.LENGTH_SHORT
-                ).show()
-                return@setOnClickListener
-            }
-
-            findCustomer(mobile) { customer ->
-                if (customer == null) {
-                    Toast.makeText(
-                        this,
-                        "Customer not found",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                } else {
-                    nameInput.setText(
-                        customer.getString("name") ?: ""
-                    )
-                    balance.text =
-                        "Points Balance: ${getPoints(customer)}"
-                }
-            }
-        }
-
-        layout.addView(check)
-
-        
-val addPoints = Button(this)
-addPoints.text = "ADD POINTS FROM PURCHASE"
-
-addPoints.setOnClickListener {
-    val mobile = mobileInput.text.toString().trim()
-    val amountText = amountInput.text.toString().trim()
-
-    if (mobile.isEmpty()) {
-        Toast.makeText(
-            this,
-            "Enter mobile number",
-            Toast.LENGTH_SHORT
-        ).show()
-        return@setOnClickListener
-    }
-
-    val amount = try {
-        BigDecimal(amountText)
-    } catch (e: Exception) {
-        Toast.makeText(
-            this,
-            "Enter valid purchase amount",
-            Toast.LENGTH_SHORT
-        ).show()
-        return@setOnClickListener
-    }
-
-    if (amount <= BigDecimal.ZERO) {
-        Toast.makeText(
-            this,
-            "Amount must be greater than zero",
-            Toast.LENGTH_SHORT
-        ).show()
-        return@setOnClickListener
-    }
-
-    val earnedPoints = try {
-        amount.divideToIntegralValue(
-            BigDecimal("50")
-        ).longValueExact()
-    } catch (e: Exception) {
-        0L
-    }
-
-    if (earnedPoints <= 0L) {
-        Toast.makeText(
-            this,
-            "Minimum purchase ₹50 required",
-            Toast.LENGTH_SHORT
-        ).show()
-        return@setOnClickListener
-    }
-
-    findCustomer(mobile) { customer ->
-        if (customer == null) {
-            Toast.makeText(
-                this,
-                "Customer not found. Register first.",
-                Toast.LENGTH_SHORT
-            ).show()
-        } else {
-            val field = pointsField(customer)
-
-            customers.document(customer.id)
-                .update(
-                    field,
-                    FieldValue.increment(earnedPoints)
-                )
-                .addOnSuccessListener {
-                    refreshBalance()
-                    amountInput.text.clear()
-
-                    Toast.makeText(
-                        this,
-                        "$earnedPoints Points Added Successfully!",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-                .addOnFailureListener { error ->
-                    Toast.makeText(
-                        this,
-                        "Update Failed: ${error.message}",
-                        Toast.LENGTH_LONG
-                    ).show()
-                }
-        }
-    }
-}
-
-layout.addView(addPoints)
-
-        val redeem = Button(this)
-        redeem.text = "REDEEM FREE BURGER (100 POINTS)"
-
-        redeem.setOnClickListener {
-            val mobile = mobileInput.text.toString().trim()
-
-            if (mobile.isEmpty()) {
-                Toast.makeText(
-                    this,
-                    "Enter mobile number",
-                    Toast.LENGTH_SHORT
-                ).show()
-                return@setOnClickListener
-            }
-
-            findCustomer(mobile) { customer ->
-                if (customer == null) {
-                    Toast.makeText(
-                        this,
-                        "Customer not found",
-                        Toast.LENGTH_SHORT
-                    ).show()
-                } else {
-                    val ref = customers.document(customer.id)
-                    val field = pointsField(customer)
-
-                    db.runTransaction { transaction ->
-                        val snapshot = transaction.get(ref)
-                        val points = getPoints(snapshot)
-
-                        if (points < 100) {
-                            throw IllegalStateException(
-                                "100 Points Required"
-                            )
-                        }
-
-                        val newPoints = points - 100
-                        transaction.update(ref, field, newPoints)
-
-                        newPoints
-                    }.addOnSuccessListener { newPoints ->
-                        balance.text = "Points Balance: $newPoints"
-
-                        Toast.makeText(
-                            this,
-                            "Free Burger Redeemed!",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }.addOnFailureListener { error ->
-                        val message =
-                            if (error.message?.contains(
-                                "100 Points Required"
-                            ) == true) {
-                                "100 Points Required"
-                            } else {
-                                "Redeem Failed: ${error.message}"
-                            }
-
-                        Toast.makeText(
-                            this,
-                            message,
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
-                }
-            }
-        }
-
-        layout.addView(redeem)
-
-        val back = Button(this)
-        back.text = "BACK TO HOME"
-
-        back.setOnClickListener {
-            showHome()
-        }
-
-        layout.addView(back)
-
-        setContentView(scroll)
-    }
 }
