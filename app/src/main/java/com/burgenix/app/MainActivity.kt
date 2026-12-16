@@ -663,14 +663,20 @@ minus.backgroundTintList =
     android.content.res.ColorStateList.valueOf(Color.YELLOW)
 minus.minWidth = 0
 minus.minimumWidth = 0
-minus.layoutParams = LinearLayout.LayoutParams(104, 104)
+minus.layoutParams = LinearLayout.LayoutParams(
+    (34 * resources.displayMetrics.density).toInt(),
+    (40 * resources.displayMetrics.density).toInt()
+)
 
 val qtyText = TextView(this)
 qtyText.text = qty.toString()
 qtyText.textSize = 13f
 qtyText.setTextColor(Color.BLACK)
 qtyText.gravity = Gravity.CENTER
-
+qtyText.layoutParams = LinearLayout.LayoutParams(
+    (24 * resources.displayMetrics.density).toInt(),
+    LinearLayout.LayoutParams.WRAP_CONTENT
+)
 val plus = Button(this)
 plus.text = "+"
 plus.textSize = 28f
@@ -680,7 +686,10 @@ plus.backgroundTintList =
     android.content.res.ColorStateList.valueOf(Color.YELLOW)
 plus.minWidth = 0
 plus.minimumWidth = 0
-plus.layoutParams = LinearLayout.LayoutParams(104, 104)
+plus.layoutParams = LinearLayout.LayoutParams(
+    (34 * resources.displayMetrics.density).toInt(),
+    (40 * resources.displayMetrics.density).toInt()
+)
 
 fun updateQty(change: Int) {
     qty = (qty + change).coerceAtLeast(0)
@@ -727,15 +736,23 @@ plus.setOnClickListener {
     }
 }
 
-fun loadMenuItemsFromFirebase() {
+private fun loadMenuItemsFromFirebase() {
     db.collection("menu_items")
         .get()
         .addOnSuccessListener { result ->
 
-            if (result.isEmpty) {
-                val batch = db.batch()
+            val existingIds = result.documents.map { it.id }.toSet()
+            val batch = db.batch()
 
-                products.forEach { (name, price) ->
+            val missingItems = products.filter { (name, _) ->
+                val itemId = name.lowercase()
+                    .replace(Regex("[^a-z0-9]+"), "_")
+                    .trim('_')
+                itemId !in existingIds
+            }
+
+            if (missingItems.isNotEmpty()) {
+                missingItems.forEach { (name, price) ->
                     val itemId = name.lowercase()
                         .replace(Regex("[^a-z0-9]+"), "_")
                         .trim('_')
@@ -767,26 +784,22 @@ fun loadMenuItemsFromFirebase() {
                     )
                 }
 
-                batch.commit()
-                    .addOnSuccessListener {
-                        loadMenuItemsFromFirebase()
-                    }
-                    .addOnFailureListener {
-                        Toast.makeText(
-                            this,
-                            "Menu Save Error: ${it.message}",
-                            Toast.LENGTH_LONG
-                        ).show()
-                    }
+                batch.commit().addOnSuccessListener {
+                    loadMenuItemsFromFirebase()
+                }.addOnFailureListener {
+                    Toast.makeText(
+                        this,
+                        "Menu Save Error: ${it.message}",
+                        Toast.LENGTH_LONG
+                    ).show()
+                }
 
             } else {
                 for (doc in result.documents) {
                     val name = doc.getString("name") ?: continue
                     val price = (doc.get("price") as? Number)?.toInt() ?: 0
 
-                    val index = products.indexOfFirst {
-                        it.first == name
-                    }
+                    val index = products.indexOfFirst { it.first == name }
 
                     if (index >= 0) {
                         products[index] = name to price
@@ -839,8 +852,8 @@ addCategory("📦 Other", "Other")
 contentRow.addView(
     categoryColumn,
     LinearLayout.LayoutParams(
-        (140 * resources.displayMetrics.density).toInt(),
-        LinearLayout.LayoutParams.WRAP_CONTENT
+        (105 * resources.displayMetrics.density).toInt(),
+        LinearLayout.LayoutParams.MATCH_PARENT
     )
 )
 
