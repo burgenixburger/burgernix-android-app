@@ -122,19 +122,6 @@ if (itemsStart >= 0 && itemsEnd > itemsStart) {
             }
     }
 
-    private fun getPoints(doc: DocumentSnapshot): Long {
-        return doc.getLong("points")
-            ?: doc.getLong("point")
-            ?: 0L
-    }
-
-    private fun pointsField(doc: DocumentSnapshot): String {
-        return if (doc.contains("points")) "points"
-        else if (doc.contains("point")) "point"
-        else "points"
-    }
-
-    
 private fun showHome() {
     val scroll = ScrollView(this)
     val layout = LinearLayout(this)
@@ -212,10 +199,6 @@ private fun showHome() {
 
     addTile("📦  STOCK & INVENTORY", Color.rgb(70, 70, 70)) {
         Toast.makeText(this, "Inventory Coming Soon", Toast.LENGTH_SHORT).show()
-    }
-
-    addTile("⭐  CUSTOMER REWARDS", Color.rgb(210, 160, 0)) {
-        showRewards()
     }
 
     addTile("💳  PAYMENT HISTORY", Color.rgb(40, 110, 100)) {
@@ -978,7 +961,6 @@ val saveBill: (DocumentSnapshot?) -> Unit = { _ ->
             Toast.makeText(
                 this,
                 "Bill Saved Successfully!",
-Toast.LENGTH_LONG
                 Toast.LENGTH_LONG
             ).show()
             showReceipt(billNumber, customerName, mobile, billItems, total, paymentMethod)
