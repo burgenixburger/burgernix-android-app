@@ -837,7 +837,7 @@ fun addCategory(label: String, filter: String) {
 
     val params = LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
-        (30 * resources.displayMetrics.density).toInt()
+        (60 * resources.displayMetrics.density).toInt()
     )
     params.setMargins(3, 4, 3, 4)
     categoryColumn.addView(button, params)
@@ -852,7 +852,7 @@ addCategory("📦 Other", "Other")
 contentRow.addView(
     categoryColumn,
     LinearLayout.LayoutParams(
-        (105 * resources.displayMetrics.density).toInt(),
+        (80 * resources.displayMetrics.density).toInt(),
         LinearLayout.LayoutParams.MATCH_PARENT
     )
 )
@@ -973,8 +973,7 @@ val saveBill: (DocumentSnapshot?) -> Unit = { _ ->
                 this,
                 "Bill Saved Successfully!",
                 Toast.LENGTH_LONG
-            ).show()
-            showReceipt(billNumber, customerName, mobile, billItems, total, paymentMethod)
+            ).show()showReceipt(billNumber, tokenNumber, customerName, mobile, billItems, total, paymentMethod)
  generateBill.isEnabled = true
         }
         .addOnFailureListener { error ->
@@ -1068,6 +1067,7 @@ root.addView(
 
 private fun showReceipt(
     billNumber: String,
+    tokenNumber: String,
     customerName: String,
     mobile: String,
     billItems: List<HashMap<String, Any>>,
@@ -1108,7 +1108,8 @@ receipt.text = """
 --------------------------------
              RECEIPT
 Date: $dateTime
-Token No: ${getNextTokenNumber()}
+Token No: $tokenNumber
+
 ITEMS:
 $itemLines
 
