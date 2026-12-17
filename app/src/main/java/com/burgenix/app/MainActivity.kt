@@ -875,12 +875,10 @@ bottomPanel.setPadding(12, 8, 12, 8)
 bottomPanel.setBackgroundColor(Color.WHITE)
 val customerNameInput = EditText(this)
 customerNameInput.hint = "Customer Name"
-bottomPanel.addView(customerNameInput)
 
 val customerMobileInput = EditText(this)
 customerMobileInput.hint = "Customer Mobile Number"
 customerMobileInput.inputType = InputType.TYPE_CLASS_PHONE
-bottomPanel.addView(customerMobileInput)
 
 val paymentTitle = TextView(this)
 paymentTitle.text = "Select Payment Method"
@@ -1110,10 +1108,7 @@ receipt.text = """
 --------------------------------
              RECEIPT
 Date: $dateTime
-Bill No: $billNumber
-Customer: $customerName
-Mobile: ${mobile.ifBlank { "-" }}
-
+Token No: ${getNextTokenNumber()}
 ITEMS:
 $itemLines
 
