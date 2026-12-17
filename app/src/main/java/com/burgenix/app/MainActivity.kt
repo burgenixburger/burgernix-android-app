@@ -515,10 +515,8 @@ layout.orientation = LinearLayout.VERTICAL
 layout.setPadding(20, 20, 20, 20)
 layout.setBackgroundColor(Color.WHITE)
 
-scroll.addView(layout)
-
 root.addView(
-    scroll,
+    layout,
     LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
         0,
@@ -857,17 +855,27 @@ contentRow.addView(
     )
 )
 
+val itemScroll = ScrollView(this)
+itemScroll.addView(gridColumn)
+
 contentRow.addView(
-    gridColumn,
+    itemScroll,
     LinearLayout.LayoutParams(
         0,
-        LinearLayout.LayoutParams.WRAP_CONTENT,
+        LinearLayout.LayoutParams.MATCH_PARENT,
         1f
     )
 )
 
 loadMenuItemsFromFirebase()
-layout.addView(contentRow)
+layout.addView(
+    contentRow,
+    LinearLayout.LayoutParams(
+        LinearLayout.LayoutParams.MATCH_PARENT,
+        0,
+        1f
+    )
+)
 refreshTotal()
 val bottomPanel = LinearLayout(this)
 bottomPanel.orientation = LinearLayout.VERTICAL
@@ -1127,14 +1135,6 @@ receipt.textSize = 10f
     receipt.typeface = android.graphics.Typeface.MONOSPACE
     receipt.setTextColor(Color.BLACK)
     layout.addView(receipt)
-
-    val printButton = Button(this)
-    printButton.text = "PRINT AGAIN"
-    printButton.setOnClickListener {
-        printToPrinter(receipt.text.toString())
-    }
-
-    layout.addView(printButton)
 
     val back = Button(this)
     back.text = "BACK TO HOME"
