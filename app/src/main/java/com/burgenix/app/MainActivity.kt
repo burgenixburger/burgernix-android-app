@@ -34,7 +34,7 @@ private val printerUUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"
         super.onCreate(savedInstanceState)
         showHome()
     }
-private fun printToPrinter(receiptText: String) {
+private fun printToPrinter(receiptText: String, returnToBilling: Boolean = true) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
         checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
         != PackageManager.PERMISSION_GRANTED
@@ -89,7 +89,9 @@ if (itemsStart >= 0 && itemsEnd > itemsStart) {
 
             runOnUiThread {
                 Toast.makeText(this, "Receipt Printed!", Toast.LENGTH_LONG).show()
-                showBilling()
+                if (returnToBilling) {
+    showBilling()
+                }
             }
         } catch (e: Exception) {
             runOnUiThread {
@@ -1034,13 +1036,48 @@ generateBill.setBackgroundTintList(
 )
 
 detailsButton.setOnClickListener {
-    Toast.makeText(this, "Details Coming Soon", Toast.LENGTH_SHORT).show()
+    val details = products.mapNotNull { item ->
+        val qty = quantities[item.first] ?: 0
+        if (qty > 0) {
+            "${item.first}  x$qty  = Rs. ${item.second * qty}"
+        } else {
+            null
+        }
+    }.joinToString("\n")
+
+    val total = products.sumOf { item ->
+        item.second * (quantities[item.first] ?: 0)
+    }
+
+    android.app.AlertDialog.Builder(this)
+        .setTitle("BILL DETAILS")
+        .setMessage("$details\n\nTOTAL: Rs. $total")
+        .setPositiveButton("OK", null)
+        .show()
 }
 
 kotButton.setOnClickListener {
-    Toast.makeText(this, "Kitchen Order Token Coming Soon", Toast.LENGTH_SHORT).show()
-}
+    val kotItems = products.filter {
+        (quantities[it.first] ?: 0) > 0
+    }.joinToString("\n") {
+        "${it.first}  x${quantities[it.first]}"
+    }
 
+    if (kotItems.isEmpty()) {
+        Toast.makeText(this, "Please select items", Toast.LENGTH_SHORT).show()
+    } else {
+        val kotText = """
+            BURGENIX BURGER
+            KITCHEN ORDER
+            ----------------------------
+            $kotItems
+            ----------------------------
+            Thank You!
+        """.trimIndent()
+
+        printToPrinter(kotText, false)
+    }
+}
 fun addBottomButton(button: Button, weight: Float) {
     val params = LinearLayout.LayoutParams(
         0,
