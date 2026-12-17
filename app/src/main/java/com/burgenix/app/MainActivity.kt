@@ -973,7 +973,8 @@ val saveBill: (DocumentSnapshot?) -> Unit = { _ ->
                 this,
                 "Bill Saved Successfully!",
                 Toast.LENGTH_LONG
-            ).show()showReceipt(billNumber, tokenNumber, customerName, mobile, billItems, total, paymentMethod)
+).show()
+            showReceipt(billNumber, tokenNumber, customerName, mobile, billItems, total, paymentMethod)
  generateBill.isEnabled = true
         }
         .addOnFailureListener { error ->
