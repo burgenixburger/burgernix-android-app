@@ -75,7 +75,7 @@ private fun printToPrinter(
         try {
             val adapter = BluetoothAdapter.getDefaultAdapter()
             val device = adapter.getRemoteDevice(targetPrinterMac)
-            val socket = device.createRfcommSocketToServiceRecord(printerUUID)
+            val socket = device.createInsecureRfcommSocketToServiceRecord(printerUUID)
 
             socket.connect()
 
