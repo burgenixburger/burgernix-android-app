@@ -20,7 +20,27 @@ import android.os.Build
 import java.io.OutputStream
 import java.util.UUID
 class MainActivity : Activity() {
-private var printerMac = "C8:47:8C:4E:63:3F"
+private val printerPrefs by lazy {
+    getSharedPreferences("burgenix_printer_settings", MODE_PRIVATE)
+}
+private var useTwoPrinters: Boolean
+    get() = printerPrefs.getBoolean("use_two_printers", true)
+    set(value) {
+        printerPrefs.edit()
+            .putBoolean("use_two_printers", value)
+            .apply()
+    }
+private val printerMac: String
+    get() = printerPrefs.getString(
+        "bill_printer_mac",
+        "CB:47:8C:4E:63:3F"
+    ) ?: "CB:47:8C:4E:63:3F"
+
+private val kotPrinterMac: String
+    get() = printerPrefs.getString(
+        "kot_printer_mac",
+        "10:23:81:9E:96:AD"
+    ) ?: "10:23:81:9E:96:AD"
 private val printerUUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     
     private val db by lazy {
@@ -34,7 +54,11 @@ private val printerUUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"
         super.onCreate(savedInstanceState)
         showHome()
     }
-private fun printToPrinter(receiptText: String, returnToBilling: Boolean = true) {
+private fun printToPrinter(
+    receiptText: String,
+    returnToBilling: Boolean = true,
+    targetPrinterMac: String = printerMac
+) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
         checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
         != PackageManager.PERMISSION_GRANTED
@@ -50,7 +74,7 @@ private fun printToPrinter(receiptText: String, returnToBilling: Boolean = true)
     Thread {
         try {
             val adapter = BluetoothAdapter.getDefaultAdapter()
-            val device = adapter.getRemoteDevice(printerMac)
+            val device = adapter.getRemoteDevice(targetPrinterMac)
             val socket = device.createRfcommSocketToServiceRecord(printerUUID)
 
             socket.connect()
@@ -273,7 +297,34 @@ private fun showPrinterSettings() {
 
     info.setPadding(0, 10, 0, 25)
     layout.addView(info)
+val modeTitle = TextView(this)
+modeTitle.text = "PRINTER MODE"
+modeTitle.textSize = 20f
+modeTitle.setTextColor(Color.BLACK)
+layout.addView(modeTitle)
 
+val printerModeGroup = RadioGroup(this)
+printerModeGroup.orientation = RadioGroup.VERTICAL
+
+val singlePrinterOption = RadioButton(this)
+singlePrinterOption.text = "Single Printer (Bill + KOT)"
+singlePrinterOption.id = 1
+
+val bothPrintersOption = RadioButton(this)
+bothPrintersOption.text = "Both Printers (Bill + KOT)"
+bothPrintersOption.id = 2
+
+printerModeGroup.addView(singlePrinterOption)
+printerModeGroup.addView(bothPrintersOption)
+
+printerModeGroup.check(if (useTwoPrinters) 2 else 1)
+
+printerModeGroup.setOnCheckedChangeListener { _, checkedId ->
+    useTwoPrinters = checkedId == 2
+    Toast.makeText(this, "Printer Mode Saved", Toast.LENGTH_SHORT).show()
+}
+
+layout.addView(printerModeGroup)
     val testButton = Button(this)
     testButton.text = "🧾 TEST PRINT"
     testButton.isAllCaps = false
@@ -1073,9 +1124,12 @@ kotButton.setOnClickListener {
             $kotItems
             ----------------------------
             Thank You!
-        """.trimIndent()
-
-        printToPrinter(kotText, false)
+                """.trimIndent()
+printToPrinter(
+    kotText,
+    false,
+    if (useTwoPrinters) kotPrinterMac else printerMac
+)
     }
 }
 fun addBottomButton(button: Button, weight: Float) {
