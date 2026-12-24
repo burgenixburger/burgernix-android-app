@@ -577,12 +577,56 @@ root.addView(
     )
 )
 
-    val title = TextView(this)
-    title.text = "BURGENIX™ BILLING"
-    title.textSize = 28f
-    title.gravity = Gravity.CENTER
-    title.setTextColor(Color.RED)
-    layout.addView(title)
+    val header = LinearLayout(this)
+header.orientation = LinearLayout.HORIZONTAL
+header.gravity = Gravity.CENTER_VERTICAL
+header.setPadding(12, 14, 12, 14)
+header.setBackgroundColor(Color.rgb(160, 0, 0))
+
+val brand = TextView(this)
+brand.text = "🍔 BURGENIX™\nBurger Café"
+brand.textSize = 20f
+brand.setTypeface(null, android.graphics.Typeface.BOLD_ITALIC)
+brand.setTextColor(Color.WHITE)
+brand.gravity = Gravity.CENTER
+header.addView(
+    brand,
+    LinearLayout.LayoutParams(0, 85, 1f)
+)
+
+val divider = TextView(this)
+divider.text = "│"
+divider.textSize = 38f
+divider.setTextColor(Color.WHITE)
+header.addView(divider)
+
+val billingBox = LinearLayout(this)
+billingBox.orientation = LinearLayout.VERTICAL
+billingBox.gravity = Gravity.CENTER
+billingBox.setPadding(8, 0, 8, 0)
+
+val billingTitle = TextView(this)
+billingTitle.text = "BILLING"
+billingTitle.textSize = 32f
+billingTitle.setTypeface(null, android.graphics.Typeface.BOLD_ITALIC)
+billingTitle.setTextColor(Color.YELLOW)
+billingTitle.gravity = Gravity.CENTER
+billingBox.addView(billingTitle)
+
+val tagline = TextView(this)
+tagline.text = "Real taste, every time."
+tagline.textSize = 13f
+tagline.setTypeface(null, android.graphics.Typeface.BOLD)    
+tagline.setTextColor(Color.WHITE)
+tagline.gravity = Gravity.CENTER
+billingBox.addView(tagline)
+
+header.addView(
+    billingBox,
+    LinearLayout.LayoutParams(0, 85, 1.5f)
+)
+
+layout.addView(header)
 
     val products = mutableListOf(
         "Aloo Tikki Burger" to 50,
@@ -673,8 +717,10 @@ filtered.chunked(columns).forEach { group ->
             val card = LinearLayout(this)
             card.orientation = LinearLayout.VERTICAL
             card.gravity = Gravity.CENTER
-            card.setPadding(4, 8, 4, 8)
-            card.setBackgroundColor(
+            card.setPadding(4, 8, 4, 12)
+
+val cardBg = android.graphics.drawable.GradientDrawable()
+cardBg.setColor(
     when (categoryFor(item.first)) {
         "Burgers" -> Color.rgb(255, 248, 220)
         "Sandwich" -> Color.rgb(255, 228, 210)
@@ -682,6 +728,9 @@ filtered.chunked(columns).forEach { group ->
         else -> Color.rgb(255, 242, 190)
     }
 )
+cardBg.cornerRadius = 18 * resources.displayMetrics.density
+cardBg.setStroke(1, Color.LTGRAY)
+card.background = cardBg
 
             val icon = TextView(this)
             icon.text = when (categoryFor(item.first)) {
@@ -704,7 +753,14 @@ filtered.chunked(columns).forEach { group ->
             price.text = "Rs. ${item.second}"
             price.textSize = 12f
             price.gravity = Gravity.CENTER
-            price.setTextColor(Color.RED)
+            price.setTextColor(Color.WHITE)
+
+val priceBg = android.graphics.drawable.GradientDrawable()
+priceBg.setColor(Color.rgb(190, 0, 0))
+priceBg.cornerRadius = 12f * resources.displayMetrics.density
+
+price.background = priceBg
+price.setPadding(12, 3, 12, 3)
             card.addView(price)
 
             val qtyRow = LinearLayout(this)
@@ -716,14 +772,14 @@ val minus = Button(this)
 minus.text = "−"
 minus.setTextSize(28f)
 minus.setTypeface(null, android.graphics.Typeface.BOLD)
-minus.setTextColor(Color.RED)
+minus.setTextColor(Color.BLACK)
 minus.backgroundTintList =
     android.content.res.ColorStateList.valueOf(Color.YELLOW)
 minus.minWidth = 0
 minus.minimumWidth = 0
 minus.layoutParams = LinearLayout.LayoutParams(
     (34 * resources.displayMetrics.density).toInt(),
-    (40 * resources.displayMetrics.density).toInt()
+    (36 * resources.displayMetrics.density).toInt()
 )
 
 val qtyText = TextView(this)
@@ -739,14 +795,14 @@ val plus = Button(this)
 plus.text = "+"
 plus.textSize = 28f
 plus.setTypeface(null, android.graphics.Typeface.BOLD)
-plus.setTextColor(Color.RED)
+plus.setTextColor(Color.BLACK)
 plus.backgroundTintList =
     android.content.res.ColorStateList.valueOf(Color.YELLOW)
 plus.minWidth = 0
 plus.minimumWidth = 0
 plus.layoutParams = LinearLayout.LayoutParams(
     (34 * resources.displayMetrics.density).toInt(),
-    (40 * resources.displayMetrics.density).toInt()
+    (36 * resources.displayMetrics.density).toInt()
 )
 
 fun updateQty(change: Int) {
@@ -886,7 +942,20 @@ fun addCategory(label: String, filter: String) {
     button.isAllCaps = false
     button.setTextColor(Color.BLACK)
     button.gravity = Gravity.CENTER
-    button.setBackgroundColor(Color.LTGRAY)
+    button.backgroundTintList =
+    android.content.res.ColorStateList.valueOf(
+        when (filter) {
+            "All" -> Color.YELLOW
+            "Burgers" -> Color.RED
+            "Sandwich" -> Color.rgb(255, 140, 0)
+            "Drinks" -> Color.rgb(100, 180, 255)
+            else -> Color.rgb(230, 170, 0)
+        }
+    )
+
+button.setTextColor(
+    if (filter == "Burgers") Color.WHITE else Color.BLACK
+)
     button.setPadding(4, 4, 4, 4)
 
     button.setOnClickListener {
