@@ -674,7 +674,14 @@ filtered.chunked(columns).forEach { group ->
             card.orientation = LinearLayout.VERTICAL
             card.gravity = Gravity.CENTER
             card.setPadding(4, 8, 4, 8)
-            card.setBackgroundColor(Color.rgb(245, 245, 245))
+            card.setBackgroundColor(
+    when (categoryFor(item.first)) {
+        "Burgers" -> Color.rgb(255, 248, 220)
+        "Sandwich" -> Color.rgb(255, 228, 210)
+        "Drinks" -> Color.rgb(220, 240, 255)
+        else -> Color.rgb(255, 242, 190)
+    }
+)
 
             val icon = TextView(this)
             icon.text = when (categoryFor(item.first)) {
