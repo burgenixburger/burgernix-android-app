@@ -623,7 +623,7 @@ billingBox.addView(tagline)
 
 header.addView(
     billingBox,
-    LinearLayout.LayoutParams(0, 85, 1.5f)
+    LinearLayout.LayoutParams(0, 105, 1.5f)
 )
 
 layout.addView(header)
@@ -770,7 +770,7 @@ price.setPadding(12, 3, 12, 3)
             
 val minus = Button(this)
 minus.text = "−"
-minus.setTextSize(28f)
+minus.textSize = 24f
 minus.setTypeface(null, android.graphics.Typeface.BOLD)
 minus.setTextColor(Color.BLACK)
 minus.backgroundTintList =
@@ -793,7 +793,7 @@ qtyText.layoutParams = LinearLayout.LayoutParams(
 )
 val plus = Button(this)
 plus.text = "+"
-plus.textSize = 28f
+plus.textSize = 24f
 plus.setTypeface(null, android.graphics.Typeface.BOLD)
 plus.setTextColor(Color.BLACK)
 plus.backgroundTintList =
@@ -964,7 +964,7 @@ button.setTextColor(
 
     val params = LinearLayout.LayoutParams(
         LinearLayout.LayoutParams.MATCH_PARENT,
-        (60 * resources.displayMetrics.density).toInt()
+        (80 * resources.displayMetrics.density).toInt()
     )
     params.setMargins(3, 4, 3, 4)
     categoryColumn.addView(button, params)
@@ -979,7 +979,7 @@ addCategory("📦 Other", "Other")
 contentRow.addView(
     categoryColumn,
     LinearLayout.LayoutParams(
-        (80 * resources.displayMetrics.density).toInt(),
+        (60 * resources.displayMetrics.density).toInt(),
         LinearLayout.LayoutParams.MATCH_PARENT
     )
 )
