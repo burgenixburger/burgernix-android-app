@@ -69,61 +69,76 @@ private fun printToPrinter(
     }
 
     Thread {
-        try {
-            val adapter = BluetoothAdapter.getDefaultAdapter()
-            val device = adapter.getRemoteDevice(targetPrinterMac)
+    try {
+        val adapter = BluetoothAdapter.getDefaultAdapter()
+
+        val printerList = if (useTwoPrinters) {
+            listOf(printerMac, kotPrinterMac).distinct()
+        } else {
+            listOf(targetPrinterMac)
+        }
+
+        for (mac in printerList) {
+            val device = adapter.getRemoteDevice(mac)
             val socket = device.createInsecureRfcommSocketToServiceRecord(printerUUID)
 
             socket.connect()
 
             val output = socket.outputStream
             val itemsStart = receiptText.indexOf("ITEMS:")
-val itemsEnd = receiptText.indexOf("----------------", itemsStart)
+            val itemsEnd = receiptText.indexOf("----------------", itemsStart)
 
-if (itemsStart >= 0 && itemsEnd > itemsStart) {
-    output.write(
-        receiptText.substring(0, itemsStart)
-            .toByteArray(Charsets.UTF_8)
-    )
+            if (itemsStart >= 0 && itemsEnd > itemsStart) {
+                output.write(
+                    receiptText.substring(0, itemsStart)
+                        .toByteArray(Charsets.UTF_8)
+                )
 
-    output.write(byteArrayOf(27, 77, 0))
+                output.write(byteArrayOf(27, 77, 0))
 
-    output.write(
-        receiptText.substring(itemsStart, itemsEnd)
-            .toByteArray(Charsets.UTF_8)
-    )
+                output.write(
+                    receiptText.substring(itemsStart, itemsEnd)
+                        .toByteArray(Charsets.UTF_8)
+                )
 
-    output.write(byteArrayOf(27, 77, 0))
+                output.write(byteArrayOf(27, 77, 0))
 
-    output.write(
-        receiptText.substring(itemsEnd)
-            .toByteArray(Charsets.UTF_8)
-    )
-} else {
-    output.write(receiptText.toByteArray(Charsets.UTF_8))
-}
+                output.write(
+                    receiptText.substring(itemsEnd)
+                        .toByteArray(Charsets.UTF_8)
+                )
+            } else {
+                output.write(receiptText.toByteArray(Charsets.UTF_8))
+            }
+
             output.write(byteArrayOf(10, 10, 10))
             output.flush()
-
             output.close()
             socket.close()
+        }
 
-            runOnUiThread {
-                Toast.makeText(this, "Receipt Printed!", Toast.LENGTH_LONG).show()
-                if (returnToBilling) {
-    showBilling()
-                }
-            }
-        } catch (e: Exception) {
-            runOnUiThread {
-                Toast.makeText(
-                    this,
-                    "Printer Error: ${e.message}",
-                    Toast.LENGTH_LONG
-                ).show()
+        runOnUiThread {
+            Toast.makeText(
+                this,
+                "Both Printers Printed Successfully!",
+                Toast.LENGTH_LONG
+            ).show()
+
+            if (returnToBilling) {
+                showBilling()
             }
         }
-    }.start()
+
+    } catch (e: Exception) {
+        runOnUiThread {
+            Toast.makeText(
+                this,
+                "Printer Error: ${e.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
+    }
+}.start()
 }
     private fun findCustomer(
         mobile: String,
@@ -1272,7 +1287,7 @@ val itemLines = billItems.joinToString("\n") { item ->
 
 
 receipt.text = """
-       BURGENIX BURGER™
+       BURGENIX BURGER
     Real taste, every time.
 
     Opposite Munna Lal Power
