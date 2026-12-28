@@ -54,7 +54,8 @@ private val printerUUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"
 private fun printToPrinter(
     receiptText: String,
     returnToBilling: Boolean = true,
-    targetPrinterMac: String = printerMac
+    targetPrinterMac: String = printerMac,
+    forceSinglePrinter: Boolean = false
 ) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
         checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
@@ -72,10 +73,10 @@ private fun printToPrinter(
     try {
         val adapter = BluetoothAdapter.getDefaultAdapter()
 
-        val printerList = if (useTwoPrinters) {
-            listOf(printerMac, kotPrinterMac).distinct()
-        } else {
-            listOf(targetPrinterMac)
+        val printerList = if (useTwoPrinters && !forceSinglePrinter) {
+    listOf(printerMac, kotPrinterMac).distinct()
+} else {
+    listOf(targetPrinterMac)
         }
 
         for (mac in printerList) {
@@ -294,17 +295,27 @@ private fun showPrinterSettings() {
             101
         )
     } else {
-        val device = adapter.getRemoteDevice(printerMac)
-        info.text = "Bluetooth: " +
-            if (adapter.isEnabled) "ON" else "OFF"
+        val billDevice = adapter.getRemoteDevice(printerMac)
+val kotDevice = adapter.getRemoteDevice(kotPrinterMac)
 
-        info.append("\n\nPrinter: ${device.name ?: "PSF588"}")
-        info.append("\nMAC: $printerMac")
-        info.append("\nPaper Width: 58mm")
-        info.append(
-            "\nStatus: " +
-                if (adapter.isEnabled) "Paired" else "Bluetooth OFF"
-        )
+info.text = "Bluetooth: " +
+    if (adapter.isEnabled) "ON" else "OFF"
+
+info.append("\n\nPRINTER 1: ${billDevice.name ?: "PSF588"}")
+info.append("\nMAC: $printerMac")
+info.append(
+    "\nStatus: " +
+        if (billDevice.bondState == BluetoothDevice.BOND_BONDED)
+            "Paired" else "Not Paired"
+)
+
+info.append("\n\nPRINTER 2: ${kotDevice.name ?: "Second Printer"}")
+info.append("\nMAC: $kotPrinterMac")
+info.append(
+    "\nStatus: " +
+        if (kotDevice.bondState == BluetoothDevice.BOND_BONDED)
+            "Paired" else "Not Paired"
+)
     }
 
     info.setPadding(0, 10, 0, 25)
@@ -337,21 +348,33 @@ printerModeGroup.setOnCheckedChangeListener { _, checkedId ->
 }
 
 layout.addView(printerModeGroup)
-    val testButton = Button(this)
-    testButton.text = "🧾 TEST PRINT"
-    testButton.isAllCaps = false
-    testButton.setOnClickListener {
-        printToPrinter(
-            "BURGENIX BURGER\n" +
-            "Real taste, every time.\n" +
-            "--------------------------\n" +
-            "PRINTER TEST\n" +
-            "Paper Width: 58mm\n" +
-            "Printer: PSF588\n" +
-            "--------------------------\n\n\n"
-        )
-    }
-    layout.addView(testButton)
+val testBillButton = Button(this)
+testBillButton.text = "TEST PRINTER 1 - PSF588"
+testBillButton.isAllCaps = false
+testBillButton.setOnClickListener {
+    printToPrinter(
+        "BURGENIX BURGER\n" +
+        "PRINTER 1 TEST\n\n\n",
+        returnToBilling = false,
+        targetPrinterMac = printerMac,
+        forceSinglePrinter = true
+    )
+}
+layout.addView(testBillButton)
+
+val testKotButton = Button(this)
+testKotButton.text = "TEST PRINTER 2 - KOT"
+testKotButton.isAllCaps = false
+testKotButton.setOnClickListener {
+    printToPrinter(
+        "BURGENIX BURGER\n" +
+        "PRINTER 2 TEST\n\n\n",
+        returnToBilling = false,
+        targetPrinterMac = kotPrinterMac,
+        forceSinglePrinter = true
+    )
+}
+layout.addView(testKotButton)
 
     val backButton = Button(this)
     backButton.text = "BACK TO DASHBOARD"
