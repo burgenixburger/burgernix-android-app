@@ -83,7 +83,9 @@ private fun printToPrinter(
     try {
         val adapter = BluetoothAdapter.getDefaultAdapter()
 
-        val printerList = if (useTwoPrinters && !forceSinglePrinter) {
+        val printerList = if (forceSinglePrinter) {
+    listOf(targetPrinterMac)
+} else if (useTwoPrinters) {
     listOf(printerMac, kotPrinterMac).distinct()
 } else {
     listOf(targetPrinterMac)
