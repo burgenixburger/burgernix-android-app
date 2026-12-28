@@ -31,10 +31,7 @@ private var useTwoPrinters: Boolean
             .apply()
     }
 private val printerMac: String
-    get() = printerPrefs.getString(
-        "bill_printer_mac",
-        "CB:47:8C:4E:63:3F"
-    ) ?: "CB:47:8C:4E:63:3F"
+    get() = "C8:47:8C:4E:63:3F"
 
 private val kotPrinterMac: String
     get() = printerPrefs.getString(
@@ -607,7 +604,7 @@ billingBox.setPadding(8, 0, 8, 0)
 
 val billingTitle = TextView(this)
 billingTitle.text = "BILLING"
-billingTitle.textSize = 32f
+billingTitle.textSize = 36f
 billingTitle.setTypeface(null, android.graphics.Typeface.BOLD_ITALIC)
 billingTitle.setTextColor(Color.YELLOW)
 billingTitle.gravity = Gravity.CENTER
@@ -615,7 +612,7 @@ billingBox.addView(billingTitle)
 
 val tagline = TextView(this)
 tagline.text = "Real taste, every time."
-tagline.textSize = 13f
+tagline.textSize = 14f
 tagline.setTypeface(null, android.graphics.Typeface.BOLD)    
 tagline.setTextColor(Color.WHITE)
 tagline.gravity = Gravity.CENTER
@@ -938,7 +935,7 @@ fun loadMenuItemsFromFirebase() {
 fun addCategory(label: String, filter: String) {
     val button = Button(this)
     button.text = label
-    button.textSize = 13f
+    button.textSize = 14f
     button.isAllCaps = false
     button.setTextColor(Color.BLACK)
     button.gravity = Gravity.CENTER
@@ -979,7 +976,7 @@ addCategory("📦 Other", "Other")
 contentRow.addView(
     categoryColumn,
     LinearLayout.LayoutParams(
-        (60 * resources.displayMetrics.density).toInt(),
+        (80 * resources.displayMetrics.density).toInt(),
         LinearLayout.LayoutParams.MATCH_PARENT
     )
 )
