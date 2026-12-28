@@ -38,6 +38,16 @@ private val kotPrinterMac: String
         "kot_printer_mac",
         "10:23:81:9E:96:AD"
     ) ?: "10:23:81:9E:96:AD"
+    private var selectedBillPrinterMac: String
+    get() = printerPrefs.getString(
+        "selected_bill_printer",
+        printerMac
+    ) ?: printerMac
+    set(value) {
+        printerPrefs.edit()
+            .putString("selected_bill_printer", value)
+            .apply()
+    }
 private val printerUUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     
     private val db by lazy {
@@ -348,6 +358,42 @@ printerModeGroup.setOnCheckedChangeListener { _, checkedId ->
 }
 
 layout.addView(printerModeGroup)
+val billPrinterTitle = TextView(this)
+billPrinterTitle.text = "SELECT BILL PRINTER"
+billPrinterTitle.textSize = 20f
+billPrinterTitle.setTextColor(Color.BLACK)
+layout.addView(billPrinterTitle)
+
+val billPrinterGroup = RadioGroup(this)
+billPrinterGroup.orientation = RadioGroup.VERTICAL
+
+val psfOption = RadioButton(this)
+psfOption.text = "Printer 1 - PSF588"
+psfOption.id = 1
+
+val secondOption = RadioButton(this)
+secondOption.text = "Printer 2 - P2-Y5114210163"
+secondOption.id = 2
+
+billPrinterGroup.addView(psfOption)
+billPrinterGroup.addView(secondOption)
+
+billPrinterGroup.check(
+    if (selectedBillPrinterMac == kotPrinterMac) 2 else 1
+)
+
+billPrinterGroup.setOnCheckedChangeListener { _, checkedId ->
+    selectedBillPrinterMac =
+        if (checkedId == 2) kotPrinterMac else printerMac
+
+    Toast.makeText(
+        this,
+        "Bill Printer Saved",
+        Toast.LENGTH_SHORT
+    ).show()
+}
+
+layout.addView(billPrinterGroup)
 val testBillButton = Button(this)
 testBillButton.text = "TEST PRINTER 1 - PSF588"
 testBillButton.isAllCaps = false
@@ -1349,7 +1395,12 @@ receipt.textSize = 10f
 
 scroll.addView(layout)
 setContentView(scroll)
-printToPrinter(receipt.text.toString())
+printToPrinter(
+    receipt.text.toString(),
+    returnToBilling = true,
+    targetPrinterMac = selectedBillPrinterMac,
+    forceSinglePrinter = true
+)
 }
 
 }
