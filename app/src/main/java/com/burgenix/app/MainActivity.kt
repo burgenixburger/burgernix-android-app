@@ -240,8 +240,8 @@ private fun showHome() {
         showBilling()
     }
 
-    addTile("📊  DAILY SALES REPORT", Color.DKGRAY) {
-        Toast.makeText(this, "Sales Report Coming Soon", Toast.LENGTH_SHORT).show()
+    addTile("📊 DAILY SALES REPORT", Color.DKGRAY) {
+    showDailySalesReport()
     }
 
     addTile("🍔  KITCHEN ORDER TOKEN", Color.rgb(180, 90, 0)) {
@@ -271,7 +271,83 @@ addTile("🖨️  PRINTER SETTINGS", Color.DKGRAY) {
 
     setContentView(scroll)
 }
+private fun showDailySalesReport() {
+    val scroll = ScrollView(this)
+    val layout = LinearLayout(this)
+    layout.orientation = LinearLayout.VERTICAL
+    layout.setPadding(20, 24, 20, 24)
+    layout.setBackgroundColor(Color.WHITE)
+    scroll.addView(layout)
 
+    val title = TextView(this)
+    title.text = "DAILY SALES REPORT"
+    title.textSize = 25f
+    title.setTextColor(Color.RED)
+    title.gravity = Gravity.CENTER
+    layout.addView(title)
+
+    val report = TextView(this)
+    report.text = "Loading sales report..."
+    report.textSize = 18f
+    report.setTextColor(Color.BLACK)
+    report.setPadding(10, 25, 10, 25)
+    layout.addView(report)
+
+    val today = java.text.SimpleDateFormat(
+        "yyyyMMdd",
+        java.util.Locale.getDefault()
+    ).format(java.util.Date())
+
+    db.collection("bills")
+        .get()
+        .addOnSuccessListener { result ->
+            var totalSales = 0.0
+            var cashSales = 0.0
+            var upiSales = 0.0
+            var billCount = 0
+
+            for (doc in result.documents) {
+                val date = doc.getTimestamp("createdAt")?.toDate()
+                val billDate = date?.let {
+                    java.text.SimpleDateFormat(
+                        "yyyyMMdd",
+                        java.util.Locale.getDefault()
+                    ).format(it)
+                }
+
+                if (billDate == today) {
+                    val amount = doc.getDouble("total")
+                        ?: doc.getLong("total")?.toDouble()
+                        ?: 0.0
+
+                    totalSales += amount
+                    billCount++
+
+                    when (doc.getString("paymentMethod")) {
+                        "Cash" -> cashSales += amount
+                        "UPI" -> upiSales += amount
+                    }
+                }
+            }
+
+            report.text =
+                "TODAY'S SUMMARY\n\n" +
+                "Total Sales: Rs. ${"%.2f".format(totalSales)}\n\n" +
+                "Cash Sales: Rs. ${"%.2f".format(cashSales)}\n\n" +
+                "UPI Sales: Rs. ${"%.2f".format(upiSales)}\n\n" +
+                "Total Bills: $billCount"
+        }
+        .addOnFailureListener {
+            report.text = "Report Error: ${it.message}"
+        }
+
+    val backButton = Button(this)
+    backButton.text = "BACK TO DASHBOARD"
+    backButton.setOnClickListener { showHome() }
+    layout.addView(backButton)
+
+    setContentView(scroll)
+}
 private fun showPrinterSettings() {
     val scroll = ScrollView(this)
     val layout = LinearLayout(this)
