@@ -10,6 +10,7 @@ import android.widget.*
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.auth.FirebaseAuth
 import java.math.BigDecimal
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
@@ -83,13 +84,7 @@ private fun printToPrinter(
     try {
         val adapter = BluetoothAdapter.getDefaultAdapter()
 
-        val printerList = if (forceSinglePrinter) {
-    listOf(targetPrinterMac)
-} else if (useTwoPrinters) {
-    listOf(printerMac, kotPrinterMac).distinct()
-} else {
-    listOf(targetPrinterMac)
-        }
+        val printerList = listOf(printerMac)
 
         for (mac in printerList) {
             val device = adapter.getRemoteDevice(mac)
@@ -133,7 +128,7 @@ private fun printToPrinter(
         runOnUiThread {
             Toast.makeText(
                 this,
-                "Both Printers Printed Successfully!",
+                "Printer Printed Successfully!"
                 Toast.LENGTH_LONG
             ).show()
 
@@ -384,94 +379,12 @@ private fun showPrinterSettings() {
         )
     } else {
         val billDevice = adapter.getRemoteDevice(printerMac)
-val kotDevice = adapter.getRemoteDevice(kotPrinterMac)
 
-info.text = "Bluetooth: " +
-    if (adapter.isEnabled) "ON" else "OFF"
-
-info.append("\n\nPRINTER 1: ${billDevice.name ?: "PSF588"}")
-info.append("\nMAC: $printerMac")
-info.append(
-    "\nStatus: " +
-        if (billDevice.bondState == BluetoothDevice.BOND_BONDED)
-            "Paired" else "Not Paired"
-)
-
-info.append("\n\nPRINTER 2: ${kotDevice.name ?: "Second Printer"}")
-info.append("\nMAC: $kotPrinterMac")
-info.append(
-    "\nStatus: " +
-        if (kotDevice.bondState == BluetoothDevice.BOND_BONDED)
-            "Paired" else "Not Paired"
-)
     }
 
     info.setPadding(0, 10, 0, 25)
     layout.addView(info)
-val modeTitle = TextView(this)
-modeTitle.text = "PRINTER MODE"
-modeTitle.textSize = 20f
-modeTitle.setTextColor(Color.BLACK)
-layout.addView(modeTitle)
 
-val printerModeGroup = RadioGroup(this)
-printerModeGroup.orientation = RadioGroup.VERTICAL
-
-val singlePrinterOption = RadioButton(this)
-singlePrinterOption.text = "Single Printer (Bill + KOT)"
-singlePrinterOption.id = 1
-
-val bothPrintersOption = RadioButton(this)
-bothPrintersOption.text = "Both Printers (Bill + KOT)"
-bothPrintersOption.id = 2
-
-printerModeGroup.addView(singlePrinterOption)
-printerModeGroup.addView(bothPrintersOption)
-
-printerModeGroup.check(if (useTwoPrinters) 2 else 1)
-
-printerModeGroup.setOnCheckedChangeListener { _, checkedId ->
-    useTwoPrinters = checkedId == 2
-    Toast.makeText(this, "Printer Mode Saved", Toast.LENGTH_SHORT).show()
-}
-
-layout.addView(printerModeGroup)
-val billPrinterTitle = TextView(this)
-billPrinterTitle.text = "SELECT BILL PRINTER"
-billPrinterTitle.textSize = 20f
-billPrinterTitle.setTextColor(Color.BLACK)
-layout.addView(billPrinterTitle)
-
-val billPrinterGroup = RadioGroup(this)
-billPrinterGroup.orientation = RadioGroup.VERTICAL
-
-val psfOption = RadioButton(this)
-psfOption.text = "Printer 1 - PSF588"
-psfOption.id = 1
-
-val secondOption = RadioButton(this)
-secondOption.text = "Printer 2 - P2-Y5114210163"
-secondOption.id = 2
-
-billPrinterGroup.addView(psfOption)
-billPrinterGroup.addView(secondOption)
-
-billPrinterGroup.check(
-    if (selectedBillPrinterMac == kotPrinterMac) 2 else 1
-)
-
-billPrinterGroup.setOnCheckedChangeListener { _, checkedId ->
-    selectedBillPrinterMac =
-        if (checkedId == 2) kotPrinterMac else printerMac
-
-    Toast.makeText(
-        this,
-        "Bill Printer Saved",
-        Toast.LENGTH_SHORT
-    ).show()
-}
-
-layout.addView(billPrinterGroup)
 val testBillButton = Button(this)
 testBillButton.text = "TEST PRINTER 1 - PSF588"
 testBillButton.isAllCaps = false
@@ -485,20 +398,6 @@ testBillButton.setOnClickListener {
     )
 }
 layout.addView(testBillButton)
-
-val testKotButton = Button(this)
-testKotButton.text = "TEST PRINTER 2 - KOT"
-testKotButton.isAllCaps = false
-testKotButton.setOnClickListener {
-    printToPrinter(
-        "BURGENIX BURGER\n" +
-        "PRINTER 2 TEST\n\n\n",
-        returnToBilling = false,
-        targetPrinterMac = kotPrinterMac,
-        forceSinglePrinter = true
-    )
-}
-layout.addView(testKotButton)
 
     val backButton = Button(this)
     backButton.text = "BACK TO DASHBOARD"
