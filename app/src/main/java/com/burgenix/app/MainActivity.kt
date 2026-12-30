@@ -1,4 +1,3 @@
-
 package com.burgenix.app
 
 import android.app.Activity
@@ -10,7 +9,6 @@ import android.widget.*
 import com.google.firebase.firestore.DocumentSnapshot
 import com.google.firebase.firestore.FieldValue
 import com.google.firebase.firestore.FirebaseFirestore
-import com.google.firebase.auth.FirebaseAuth
 import java.math.BigDecimal
 import android.Manifest
 import android.bluetooth.BluetoothAdapter
@@ -21,34 +19,9 @@ import android.os.Build
 import java.io.OutputStream
 import java.util.UUID
 class MainActivity : Activity() {
-private val printerPrefs by lazy {
-    getSharedPreferences("burgenix_printer_settings", MODE_PRIVATE)
-}
-private var useTwoPrinters: Boolean
-    get() = printerPrefs.getBoolean("use_two_printers", true)
-    set(value) {
-        printerPrefs.edit()
-            .putBoolean("use_two_printers", value)
-            .apply()
-    }
 private val printerMac: String
     get() = "C8:47:8C:4E:63:3F"
 
-private val kotPrinterMac: String
-    get() = printerPrefs.getString(
-        "kot_printer_mac",
-        "10:23:81:9E:96:AD"
-    ) ?: "10:23:81:9E:96:AD"
-    private var selectedBillPrinterMac: String
-    get() = printerPrefs.getString(
-        "selected_bill_printer",
-        printerMac
-    ) ?: printerMac
-    set(value) {
-        printerPrefs.edit()
-            .putString("selected_bill_printer", value)
-            .apply()
-    }
 private val printerUUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB")
     
     private val db by lazy {
@@ -64,9 +37,7 @@ private val printerUUID = UUID.fromString("00001101-0000-1000-8000-00805F9B34FB"
     }
 private fun printToPrinter(
     receiptText: String,
-    returnToBilling: Boolean = true,
-    targetPrinterMac: String = printerMac,
-    forceSinglePrinter: Boolean = false
+    returnToBilling: Boolean = true
 ) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
         checkSelfPermission(Manifest.permission.BLUETOOTH_CONNECT)
@@ -81,73 +52,61 @@ private fun printToPrinter(
     }
 
     Thread {
-    try {
-        val adapter = BluetoothAdapter.getDefaultAdapter()
-
-        val printerList = listOf(printerMac)
-
-        for (mac in printerList) {
-            val device = adapter.getRemoteDevice(mac)
+        try {
+            val adapter = BluetoothAdapter.getDefaultAdapter()
+            val device = adapter.getRemoteDevice(printerMac)
             val socket = device.createInsecureRfcommSocketToServiceRecord(printerUUID)
 
             socket.connect()
 
             val output = socket.outputStream
             val itemsStart = receiptText.indexOf("ITEMS:")
-            val itemsEnd = receiptText.indexOf("----------------", itemsStart)
+val itemsEnd = receiptText.indexOf("----------------", itemsStart)
 
-            if (itemsStart >= 0 && itemsEnd > itemsStart) {
-                output.write(
-                    receiptText.substring(0, itemsStart)
-                        .toByteArray(Charsets.UTF_8)
-                )
+if (itemsStart >= 0 && itemsEnd > itemsStart) {
+    output.write(
+        receiptText.substring(0, itemsStart)
+            .toByteArray(Charsets.UTF_8)
+    )
 
-                output.write(byteArrayOf(27, 77, 0))
+    output.write(byteArrayOf(27, 77, 0))
 
-                output.write(
-                    receiptText.substring(itemsStart, itemsEnd)
-                        .toByteArray(Charsets.UTF_8)
-                )
+    output.write(
+        receiptText.substring(itemsStart, itemsEnd)
+            .toByteArray(Charsets.UTF_8)
+    )
 
-                output.write(byteArrayOf(27, 77, 0))
+    output.write(byteArrayOf(27, 77, 0))
 
-                output.write(
-                    receiptText.substring(itemsEnd)
-                        .toByteArray(Charsets.UTF_8)
-                )
-            } else {
-                output.write(receiptText.toByteArray(Charsets.UTF_8))
-            }
-
+    output.write(
+        receiptText.substring(itemsEnd)
+            .toByteArray(Charsets.UTF_8)
+    )
+} else {
+    output.write(receiptText.toByteArray(Charsets.UTF_8))
+}
             output.write(byteArrayOf(10, 10, 10))
             output.flush()
+
             output.close()
             socket.close()
-        }
 
             runOnUiThread {
-    Toast.makeText(
-        this,
-        "Printer Printed Successfully!",
-        Toast.LENGTH_LONG
-    ).show()
+                Toast.makeText(this, "Receipt Printed!", Toast.LENGTH_LONG).show()
+                if (returnToBilling) {
+    showBilling()
+                }
             }
-
-            if (returnToBilling) {
-                showBilling()
+        } catch (e: Exception) {
+            runOnUiThread {
+                Toast.makeText(
+                    this,
+                    "Printer Error: ${e.message}",
+                    Toast.LENGTH_LONG
+                ).show()
             }
         }
-
-    } catch (e: Exception) {
-        runOnUiThread {
-            Toast.makeText(
-                this,
-                "Printer Error: ${e.message}",
-                Toast.LENGTH_LONG
-            ).show()
-        }
-    }
-}.start()
+    }.start()
 }
     private fun findCustomer(
         mobile: String,
@@ -236,8 +195,8 @@ private fun showHome() {
         showBilling()
     }
 
-    addTile("📊 DAILY SALES REPORT", Color.DKGRAY) {
-    showDailySalesReport()
+    addTile("📊  DAILY SALES REPORT", Color.DKGRAY) {
+        showDailySalesReport()
     }
 
     addTile("🍔  KITCHEN ORDER TOKEN", Color.rgb(180, 90, 0)) {
@@ -267,6 +226,7 @@ addTile("🖨️  PRINTER SETTINGS", Color.DKGRAY) {
 
     setContentView(scroll)
 }
+
 private fun showDailySalesReport() {
     val scroll = ScrollView(this)
     val layout = LinearLayout(this)
@@ -294,8 +254,7 @@ private fun showDailySalesReport() {
         java.util.Locale.getDefault()
     ).format(java.util.Date())
 
-    db.collection("bills")
-        .get()
+    db.collection("bills").get()
         .addOnSuccessListener { result ->
             var totalSales = 0.0
             var cashSales = 0.0
@@ -312,13 +271,9 @@ private fun showDailySalesReport() {
                 }
 
                 if (billDate == today) {
-                    val amount = doc.getDouble("total")
-                        ?: doc.getLong("total")?.toDouble()
-                        ?: 0.0
-
+                    val amount = (doc.get("total") as? Number)?.toDouble() ?: 0.0
                     totalSales += amount
                     billCount++
-
                     when (doc.getString("paymentMethod")) {
                         "Cash" -> cashSales += amount
                         "UPI" -> upiSales += amount
@@ -327,10 +282,10 @@ private fun showDailySalesReport() {
             }
 
             report.text =
-                "TODAY'S SUMMARY\n\n" +
-                "Total Sales: Rs. ${"%.2f".format(totalSales)}\n\n" +
-                "Cash Sales: Rs. ${"%.2f".format(cashSales)}\n\n" +
-                "UPI Sales: Rs. ${"%.2f".format(upiSales)}\n\n" +
+                "TODAY'S SUMMARY\\n\\n" +
+                "Total Sales: Rs. ${"%.2f".format(totalSales)}\\n\\n" +
+                "Cash Sales: Rs. ${"%.2f".format(cashSales)}\\n\\n" +
+                "UPI Sales: Rs. ${"%.2f".format(upiSales)}\\n\\n" +
                 "Total Bills: $billCount"
         }
         .addOnFailureListener {
@@ -344,6 +299,7 @@ private fun showDailySalesReport() {
 
     setContentView(scroll)
 }
+
 private fun showPrinterSettings() {
     val scroll = ScrollView(this)
     val layout = LinearLayout(this)
@@ -379,26 +335,36 @@ private fun showPrinterSettings() {
             101
         )
     } else {
-        val billDevice = adapter.getRemoteDevice(printerMac)
+        val device = adapter.getRemoteDevice(printerMac)
+        info.text = "Bluetooth: " +
+            if (adapter.isEnabled) "ON" else "OFF"
 
+        info.append("\n\nPrinter: ${device.name ?: "PSF588"}")
+        info.append("\nMAC: $printerMac")
+        info.append("\nPaper Width: 58mm")
+        info.append(
+            "\nStatus: " +
+                if (adapter.isEnabled) "Paired" else "Bluetooth OFF"
+        )
     }
 
     info.setPadding(0, 10, 0, 25)
     layout.addView(info)
-
-val testBillButton = Button(this)
-testBillButton.text = "TEST PRINTER 1 - PSF588"
-testBillButton.isAllCaps = false
-testBillButton.setOnClickListener {
-    printToPrinter(
-        "BURGENIX BURGER\n" +
-        "PRINTER 1 TEST\n\n\n",
-        returnToBilling = false,
-        targetPrinterMac = printerMac,
-        forceSinglePrinter = true
-    )
-}
-layout.addView(testBillButton)
+    val testButton = Button(this)
+    testButton.text = "🧾 TEST PRINT"
+    testButton.isAllCaps = false
+    testButton.setOnClickListener {
+        printToPrinter(
+            "BURGENIX BURGER\n" +
+            "Real taste, every time.\n" +
+            "--------------------------\n" +
+            "PRINTER TEST\n" +
+            "Paper Width: 58mm\n" +
+            "Printer: PSF588\n" +
+            "--------------------------\n\n\n"
+        )
+    }
+    layout.addView(testButton)
 
     val backButton = Button(this)
     backButton.text = "BACK TO DASHBOARD"
@@ -1260,11 +1226,7 @@ kotButton.setOnClickListener {
             ----------------------------
             Thank You!
                 """.trimIndent()
-printToPrinter(
-    kotText,
-    false,
-    if (useTwoPrinters) kotPrinterMac else printerMac
-)
+printToPrinter(kotText, false)
     }
 }
 fun addBottomButton(button: Button, weight: Float) {
@@ -1334,7 +1296,7 @@ val itemLines = billItems.joinToString("\n") { item ->
 
 
 receipt.text = """
-       BURGENIX BURGER
+       BURGENIX BURGER™
     Real taste, every time.
 
     Opposite Munna Lal Power
@@ -1373,12 +1335,7 @@ receipt.textSize = 10f
 
 scroll.addView(layout)
 setContentView(scroll)
-printToPrinter(
-    receipt.text.toString(),
-    returnToBilling = true,
-    targetPrinterMac = selectedBillPrinterMac,
-    forceSinglePrinter = true
-)
+printToPrinter(receipt.text.toString())
 }
 
 }
