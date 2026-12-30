@@ -33,7 +33,10 @@ jobs:
 
       - name: Build APK
         run: gradle assembleDebug
-
+        
+      - name: Get SHA Fingerprints
+        run: gradle signingReport
+        
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
