@@ -220,7 +220,7 @@ private fun showHome() {
         
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            (56 * resources.displayMetrics.density).toInt()
+            (75 * resources.displayMetrics.density).toInt()
         )
         params.setMargins(
             0,
