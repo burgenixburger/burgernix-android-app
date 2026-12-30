@@ -235,8 +235,8 @@ private fun showHome() {
         Toast.makeText(this, "Inventory Coming Soon", Toast.LENGTH_SHORT).show()
     }
 
-    addTile("💳  PAYMENT HISTORY", Color.rgb(0, 125, 110)) {
-        Toast.makeText(this, "Payment History Coming Soon", Toast.LENGTH_SHORT).show()
+    addTile("💳  PAYMENT HISTORY", Color.rgb(40, 110, 100)) {
+    showPaymentHistory()
     }
 
     addTile("⚙️  ADMIN PANEL", Color.rgb(35, 35, 35)) {
@@ -326,6 +326,186 @@ private fun showDailySalesReport() {
     val backButton = Button(this)
     backButton.text = "BACK TO DASHBOARD"
     backButton.setOnClickListener { showHome() }
+    layout.addView(backButton)
+
+    setContentView(scroll)
+}
+
+private fun showPaymentHistory() {
+
+    val scroll = ScrollView(this)
+    val layout = LinearLayout(this)
+
+    layout.orientation = LinearLayout.VERTICAL
+    layout.setPadding(20, 24, 20, 24)
+    layout.setBackgroundColor(Color.WHITE)
+
+    scroll.addView(layout)
+
+    val title = TextView(this)
+    title.text = "💳 PAYMENT HISTORY"
+    title.textSize = 25f
+    title.gravity = Gravity.CENTER
+    title.setTextColor(Color.RED)
+    title.setPadding(0, 10, 0, 25)
+    layout.addView(title)
+
+    val info = TextView(this)
+    info.text = "Loading Payment Records..."
+    info.textSize = 16f
+    info.setTextColor(Color.BLACK)
+    layout.addView(info)
+
+    db.collection("bills")
+        .orderBy(
+            "createdAt",
+            com.google.firebase.firestore.Query.Direction.DESCENDING
+        )
+        .get()
+        .addOnSuccessListener { result ->
+
+            layout.removeView(info)
+
+            if (result.isEmpty) {
+                val empty = TextView(this)
+                empty.text = "No Payment Records Found"
+                empty.textSize = 18f
+                empty.setTextColor(Color.GRAY)
+                empty.gravity = Gravity.CENTER
+                layout.addView(empty)
+            }
+
+            for (doc in result.documents) {
+
+                val billNo =
+                    doc.getString("billNumber") ?: doc.id
+
+                val customer =
+                    doc.getString("customerName")
+                        ?: "Walk-in Customer"
+
+                val mobile =
+                    doc.getString("mobile") ?: ""
+
+                val total =
+                    (doc.get("total") as? Number)?.toDouble() ?: 0.0
+
+                val payment =
+                    doc.getString("paymentMethod") ?: "Cash"
+
+                val token =
+                    doc.getString("tokenNumber") ?: "-"
+
+                val date = doc.getTimestamp("createdAt")
+                    ?.toDate()
+
+                val dateText = date?.let {
+                    java.text.SimpleDateFormat(
+                        "dd-MM-yyyy hh:mm a",
+                        java.util.Locale.getDefault()
+                    ).format(it)
+                } ?: "Date unavailable"
+
+                val card = LinearLayout(this)
+                card.orientation = LinearLayout.VERTICAL
+                card.setPadding(15, 15, 15, 15)
+
+                val bg = android.graphics.drawable.GradientDrawable()
+                bg.setColor(Color.rgb(248, 248, 248))
+                bg.cornerRadius = 16f
+                bg.setStroke(2, Color.LTGRAY)
+                card.background = bg
+
+                val details = TextView(this)
+
+                details.text =
+                    "BILL NO: $billNo\n\n" +
+                    "DATE: $dateText\n\n" +
+                    "CUSTOMER: $customer\n\n" +
+                    "MOBILE: $mobile\n\n" +
+                    "TOKEN: $token\n\n" +
+                    "TOTAL: Rs. ${"%.2f".format(total)}\n\n" +
+                    "PAYMENT: $payment"
+
+                details.textSize = 15f
+                details.setTextColor(Color.BLACK)
+
+                card.addView(details)
+
+                val items = doc.get("items") as? List<*>
+                val itemText = items?.mapNotNull { item ->
+                    val data = item as? Map<*, *>
+                        ?: return@mapNotNull null
+
+                    "${data["name"]} x${data["quantity"]} = Rs.${data["subtotal"]}"
+                }?.joinToString("\n") ?: ""
+
+                val itemDetails = TextView(this)
+                itemDetails.text = "\nITEMS:\n$itemText"
+                itemDetails.textSize = 14f
+                itemDetails.setTextColor(Color.DKGRAY)
+                card.addView(itemDetails)
+
+                val printButton = Button(this)
+                printButton.text = "🖨️ REPRINT RECEIPT"
+
+                printButton.setOnClickListener {
+
+                    val receiptText =
+                        """
+                        BURGENIX BURGER™
+                        Real taste, every time.
+
+                        ------------------------------
+                        RECEIPT
+                        Bill No: $billNo
+                        Token No: $token
+                        Date: $dateText
+
+                        Customer: $customer
+                        Mobile: $mobile
+
+                        ITEMS:
+                        $itemText
+
+                        ------------------------------
+                        TOTAL: Rs. $total
+                        Payment: $payment
+                        ------------------------------
+                        Thank You!
+                        Visit Again!
+
+
+                        """.trimIndent()
+
+                    printToPrinter(receiptText, false)
+                }
+
+                card.addView(printButton)
+
+                val params = LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+                )
+
+                params.setMargins(0, 10, 0, 10)
+
+                layout.addView(card, params)
+            }
+
+        }
+        .addOnFailureListener { error ->
+            info.text =
+                "Payment History Error: ${error.message}"
+        }
+
+    val backButton = Button(this)
+    backButton.text = "BACK TO DASHBOARD"
+
+    backButton.setOnClickListener {
+        showHome()
+    }
+
     layout.addView(backButton)
 
     setContentView(scroll)
