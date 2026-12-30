@@ -125,12 +125,13 @@ private fun printToPrinter(
             socket.close()
         }
 
-        runOnUiThread {
-            Toast.makeText(
-                this,
-                "Printer Printed Successfully!"
-                Toast.LENGTH_LONG
-            ).show()
+            runOnUiThread {
+    Toast.makeText(
+        this,
+        "Printer Printed Successfully!",
+        Toast.LENGTH_LONG
+    ).show()
+            }
 
             if (returnToBilling) {
                 showBilling()
