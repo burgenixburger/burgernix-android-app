@@ -312,7 +312,6 @@ private fun showDailySalesReport() {
                 }
             }
 
-            report.text =
                 report.text =
     "TODAY'S SUMMARY\n\n" +
     "Total Sales: Rs. ${"%.2f".format(totalSales)}\n\n" +
