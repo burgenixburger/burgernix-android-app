@@ -128,100 +128,131 @@ if (itemsStart >= 0 && itemsEnd > itemsStart) {
             }
     }
 
+
 private fun showHome() {
     val scroll = ScrollView(this)
     val layout = LinearLayout(this)
     layout.orientation = LinearLayout.VERTICAL
-    layout.setPadding(20, 28, 20, 24)
-    layout.setBackgroundColor(Color.rgb(248, 248, 248))
+    layout.setPadding(18, 24, 18, 24)
+
+    layout.setBackgroundColor(Color.rgb(250, 248, 245))
     scroll.addView(layout)
 
-    val title = TextView(this)
-    title.text = "BURGENIX™"
-    title.textSize = 34f
-    title.gravity = Gravity.CENTER
-    title.setTextColor(Color.RED)
-    title.setPadding(0, 12, 0, 4)
-    layout.addView(title)
+    fun dp(value: Int): Int =
+        (value * resources.displayMetrics.density).toInt()
 
-    val subtitle = TextView(this)
-    subtitle.text = "Real taste, every time."
-    subtitle.textSize = 17f
-    subtitle.gravity = Gravity.CENTER
-    subtitle.setTextColor(Color.DKGRAY)
-    layout.addView(subtitle)
+    // BRAND HEADER
+    val header = LinearLayout(this)
+    header.orientation = LinearLayout.VERTICAL
+    header.gravity = Gravity.CENTER
+    header.setPadding(dp(16), dp(22), dp(16), dp(22))
+
+    val headerBg = android.graphics.drawable.GradientDrawable(
+        android.graphics.drawable.GradientDrawable.Orientation.LEFT_RIGHT,
+        intArrayOf(
+            Color.rgb(180, 0, 0),
+            Color.RED,
+            Color.rgb(220, 40, 0)
+        )
+    )
+    headerBg.cornerRadius = dp(22).toFloat()
+    header.background = headerBg
+    header.elevation = dp(6).toFloat()
+
+    val brand = TextView(this)
+    brand.text = "BURGENIX™"
+    brand.textSize = 36f
+    brand.gravity = Gravity.CENTER
+    brand.setTypeface(null, android.graphics.Typeface.BOLD)
+    brand.setTextColor(Color.WHITE)
+    header.addView(brand)
+
+    val tagline = TextView(this)
+    tagline.text = "Real taste, every time."
+    tagline.textSize = 17f
+    tagline.gravity = Gravity.CENTER
+    tagline.setTextColor(Color.YELLOW)
+    header.addView(tagline)
+
+    layout.addView(header)
 
     val heading = TextView(this)
-    heading.text = "\nBURGENIX BUSINESS DASHBOARD"
-    heading.textSize = 20f
+    heading.text = "BUSINESS DASHBOARD"
+    heading.textSize = 23f
     heading.gravity = Gravity.CENTER
-    heading.setTextColor(Color.BLACK)
-    heading.setPadding(0, 20, 0, 16)
+    heading.setTypeface(null, android.graphics.Typeface.BOLD)
+    heading.setTextColor(Color.rgb(35, 35, 35))
+    heading.setPadding(0, dp(26), 0, dp(6))
     layout.addView(heading)
 
     val info = TextView(this)
-    info.text = "Manage your cafe from one place"
+    info.text = "Manage your business from one place"
     info.textSize = 15f
     info.gravity = Gravity.CENTER
     info.setTextColor(Color.DKGRAY)
+    info.setPadding(0, 0, 0, dp(18))
     layout.addView(info)
 
+    // DASHBOARD BUTTONS
     fun addTile(name: String, color: Int, action: () -> Unit) {
         val button = Button(this)
         button.text = name
-        button.textSize = 16f
+        button.textSize = 17f
         button.isAllCaps = false
+        button.setTypeface(null, android.graphics.Typeface.BOLD)
         button.setTextColor(Color.WHITE)
-        button.setBackgroundTintList(
-            android.content.res.ColorStateList.valueOf(color)
-        )
+        button.gravity = Gravity.CENTER
+
+        val bg = android.graphics.drawable.GradientDrawable()
+        bg.setColor(color)
+        bg.cornerRadius = dp(16).toFloat()
+        button.background = bg
+        button.elevation = dp(5).toFloat()
+
         button.setOnClickListener { action() }
 
-        
         val params = LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT,
-            (75 * resources.displayMetrics.density).toInt()
+            dp(76)
         )
-        params.setMargins(
-            0,
-            (6 * resources.displayMetrics.density).toInt(),
-            0,
-            (6 * resources.displayMetrics.density).toInt()
-        )
+        params.setMargins(0, dp(7), 0, dp(7))
         layout.addView(button, params)
     }
 
-    addTile("🧾  NEW BILLING", Color.RED) {
+    addTile("🧾  NEW BILLING", Color.rgb(225, 0, 0)) {
         showBilling()
     }
 
-    addTile("📊  DAILY SALES REPORT", Color.DKGRAY) {
+    addTile("📊  DAILY SALES REPORT", Color.rgb(35, 75, 145)) {
         showDailySalesReport()
     }
 
-    addTile("🍔  KITCHEN ORDER TOKEN", Color.rgb(180, 90, 0)) {
+    addTile("🍔  KITCHEN ORDER TOKEN", Color.rgb(190, 100, 0)) {
         Toast.makeText(this, "Kitchen Token Coming Soon", Toast.LENGTH_SHORT).show()
     }
 
-    addTile("📦  STOCK & INVENTORY", Color.rgb(70, 70, 70)) {
+    addTile("📦  STOCK & INVENTORY", Color.rgb(90, 65, 120)) {
         Toast.makeText(this, "Inventory Coming Soon", Toast.LENGTH_SHORT).show()
     }
 
-    addTile("💳  PAYMENT HISTORY", Color.rgb(40, 110, 100)) {
+    addTile("💳  PAYMENT HISTORY", Color.rgb(0, 125, 110)) {
         Toast.makeText(this, "Payment History Coming Soon", Toast.LENGTH_SHORT).show()
     }
 
-    addTile("⚙️ ADMIN PANEL", Color.BLACK) {
-    showAdminPanel()
+    addTile("⚙️  ADMIN PANEL", Color.rgb(35, 35, 35)) {
+        showAdminPanel()
     }
-addTile("🖨️  PRINTER SETTINGS", Color.DKGRAY) {
-    showPrinterSettings()
-}
+
+    addTile("🖨️  PRINTER SETTINGS", Color.rgb(190, 0, 0)) {
+        showPrinterSettings()
+    }
+
     val footer = TextView(this)
-    footer.text = "\nBURGENIX™ | Thank You!"
+    footer.text = "BURGENIX™  |  Real taste, every time."
     footer.textSize = 14f
     footer.gravity = Gravity.CENTER
     footer.setTextColor(Color.DKGRAY)
+    footer.setPadding(0, dp(22), 0, dp(12))
     layout.addView(footer)
 
     setContentView(scroll)
@@ -282,11 +313,12 @@ private fun showDailySalesReport() {
             }
 
             report.text =
-                "TODAY'S SUMMARY\\n\\n" +
-                "Total Sales: Rs. ${"%.2f".format(totalSales)}\\n\\n" +
-                "Cash Sales: Rs. ${"%.2f".format(cashSales)}\\n\\n" +
-                "UPI Sales: Rs. ${"%.2f".format(upiSales)}\\n\\n" +
-                "Total Bills: $billCount"
+                report.text =
+    "TODAY'S SUMMARY\n\n" +
+    "Total Sales: Rs. ${"%.2f".format(totalSales)}\n\n" +
+    "Cash Sales: Rs. ${"%.2f".format(cashSales)}\n\n" +
+    "UPI Sales: Rs. ${"%.2f".format(upiSales)}\n\n" +
+    "Total Bills: $billCount"
         }
         .addOnFailureListener {
             report.text = "Report Error: ${it.message}"
@@ -1168,16 +1200,18 @@ detailsButton.textSize = 12f
 detailsButton.isAllCaps = false
 detailsButton.setTextColor(Color.BLACK)
 detailsButton.setBackgroundTintList(
-    android.content.res.ColorStateList.valueOf(Color.LTGRAY)
+    android.content.res.ColorStateList.valueOf(
+        Color.rgb(200, 240, 200)
+    )
 )
-
 val kotButton = Button(this)
 kotButton.text = "KOT"
 kotButton.textSize = 12f
 kotButton.isAllCaps = false
-kotButton.setTextColor(Color.BLACK)
 kotButton.setBackgroundTintList(
-    android.content.res.ColorStateList.valueOf(Color.LTGRAY)
+    android.content.res.ColorStateList.valueOf(
+        Color.rgb(200, 240, 200)
+    )
 )
 
 generateBill.textSize = 14f
@@ -1254,6 +1288,10 @@ root.addView(
 
     val back = Button(this)
     back.text = "BACK TO HOME"
+    back.setTextColor(Color.BLACK)
+back.setBackgroundTintList(
+    android.content.res.ColorStateList.valueOf(Color.YELLOW)
+)
     back.setOnClickListener {
         showHome()
     }
