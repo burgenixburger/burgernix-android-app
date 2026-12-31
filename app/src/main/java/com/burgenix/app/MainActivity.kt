@@ -981,6 +981,8 @@ card.background = cardBg
             val name = TextView(this)
             name.text = item.first
             name.textSize = 11f
+            name.setTypeface(null, 
+            android.graphics.Typeface.BOLD)
             name.gravity = Gravity.CENTER
             name.setTextColor(Color.BLACK)
             card.addView(name)
@@ -996,7 +998,13 @@ priceBg.setColor(Color.rgb(190, 0, 0))
 priceBg.cornerRadius = 12f * resources.displayMetrics.density
 
 price.background = priceBg
-price.setPadding(12, 3, 12, 3)
+price.setPadding(6, 3, 6, 3)
+val priceParams = LinearLayout.LayoutParams(
+    LinearLayout.LayoutParams.MATCH_PARENT,
+    LinearLayout.LayoutParams.WRAP_CONTENT
+)
+priceParams.setMargins(5, 0, 5, 0)
+price.layoutParams = priceParams
             card.addView(price)
 
             val qtyRow = LinearLayout(this)
