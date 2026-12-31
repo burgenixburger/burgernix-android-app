@@ -226,10 +226,9 @@ private fun showHome() {
     addTile("📊  DAILY SALES REPORT", Color.rgb(35, 75, 145)) {
         showDailySalesReport()
     }
-
-    addTile("🍔  KITCHEN ORDER TOKEN", Color.rgb(190, 100, 0)) {
-        Toast.makeText(this, "Kitchen Token Coming Soon", Toast.LENGTH_SHORT).show()
-    }
+addTile("🍔  KITCHEN ORDER TOKEN", Color.rgb(180, 90, 0)) {
+    showKitchenOrderToken()
+}
 
     addTile("📦  STOCK & INVENTORY", Color.rgb(90, 65, 120)) {
         Toast.makeText(this, "Inventory Coming Soon", Toast.LENGTH_SHORT).show()
@@ -1429,27 +1428,91 @@ detailsButton.setOnClickListener {
         .show()
 }
 
+
 kotButton.setOnClickListener {
-    val kotItems = products.filter {
-        (quantities[it.first] ?: 0) > 0
-    }.joinToString("\n") {
-        "${it.first}  x${quantities[it.first]}"
+
+    val kotItems = products.mapNotNull { item ->
+        val qty = quantities[item.first] ?: 0
+
+        if (qty > 0) {
+            hashMapOf<String, Any>(
+                "name" to item.first,
+                "price" to item.second,
+                "quantity" to qty,
+                "subtotal" to (item.second * qty)
+            )
+        } else {
+            null
+        }
     }
 
     if (kotItems.isEmpty()) {
-        Toast.makeText(this, "Please select items", Toast.LENGTH_SHORT).show()
-    } else {
-        val kotText = """
-            BURGENIX BURGER
-            KITCHEN ORDER
-            ----------------------------
-            $kotItems
-            ----------------------------
-            Thank You!
-                """.trimIndent()
-printToPrinter(kotText, false)
+        Toast.makeText(
+            this,
+            "Please select items",
+            Toast.LENGTH_SHORT
+        ).show()
+        return@setOnClickListener
     }
+
+    val kotNumber = "KOT${System.currentTimeMillis()}"
+
+    val customerName =
+        customerNameInput.text.toString().trim()
+            .ifEmpty { "Walk-in Customer" }
+
+    val mobile = customerMobileInput.text.toString().trim()
+
+    val kotData = hashMapOf<String, Any>(
+        "kotNumber" to kotNumber,
+        "customerName" to customerName,
+        "mobile" to mobile,
+        "items" to kotItems,
+        "createdAt" to FieldValue.serverTimestamp()
+    )
+
+    db.collection("kots")
+        .document(kotNumber)
+        .set(kotData)
+        .addOnSuccessListener {
+
+            val kotText = """
+                BURGENIX BURGER
+                KITCHEN ORDER
+                ----------------------------
+                KOT: $kotNumber
+                CUSTOMER: $customerName
+                ----------------------------
+                ${
+                    kotItems.joinToString("\n") {
+                        "${it["name"]} x${it["quantity"]}"
+                    }
+                }
+                ----------------------------
+                Thank You!
+            """.trimIndent()
+
+            printToPrinter(
+                kotText,
+                false,
+                if (useTwoPrinters) kotPrinterMac else printerMac
+            )
+
+            Toast.makeText(
+                this,
+                "KOT Saved Successfully!",
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+        .addOnFailureListener { error ->
+            Toast.makeText(
+                this,
+                "KOT Save Failed: ${error.message}",
+                Toast.LENGTH_LONG
+            ).show()
+        }
 }
+
 fun addBottomButton(button: Button, weight: Float) {
     val params = LinearLayout.LayoutParams(
         0,
